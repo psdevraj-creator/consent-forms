@@ -58,7 +58,7 @@ library is complete.
 | `styles.css` | styling, matched to dpsoncology.com |
 | `tools/` | the import pipeline and the verification harness |
 | `assets/catalogue.json` | the regimen index embedded in the wasm |
-| `homepage/index.html` | the site homepage, with the "More tools" modal |
+| `homepage/index.html` | the site homepage, with the "More tools" modal. **Deployed copy of record is `Systemic Therapy Explorer/hostinger_deployment/index.html`** — copy this file there whenever the homepage changes, or the next site upload will revert it |
 | `docs/`, `HANDOVER.md` | decisions, quirks and history |
 
 **Not in the repository**, because it is generated or is Cancer Research UK's copyright:
