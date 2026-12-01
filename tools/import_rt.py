@@ -22,7 +22,7 @@ import warnings
 warnings.filterwarnings("ignore")
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
-from rt_details import find_fields, page_headers
+from rt_details import find_fields, page_headers, statement_fields
 from rt_details_scan import initials_box, signature_box
 from rt_extract import column_centres, extract, extract_matrix
 from rt_statements import collected as collected_statements
@@ -127,12 +127,30 @@ def patient_block(source: pathlib.Path) -> dict:
                     signature = {"page": number, **band}
         stamp = stamp_position(pdf)
         headers = page_headers(pdf)
+        signature_fields = statement_fields(pdf)
+    for key in (
+        "clinician_name",
+        "job_title",
+        "clinician_date",
+        "patient_name",
+        "patient_date",
+        "confirm_name",
+        "confirm_date",
+    ):
+        if key in signature_fields:
+            fields[key] = signature_fields[key]
+    signatures = [
+        {"key": "clinician", **signature_fields["clinician_signature"]},
+    ] if "clinician_signature" in signature_fields else []
+    if "confirm_signature" in signature_fields:
+        signatures.append({"key": "confirm", **signature_fields["confirm_signature"]})
     return {
         "fields": fields,
         "initials": initials,
         "signature": signature,
         "stamp": stamp,
         "headers": headers,
+        "signatures": signatures,
     }
 
 
@@ -172,6 +190,7 @@ def build(entry: dict) -> dict | None:
         ],
         "signature": block["signature"],
         "headers": block["headers"],
+        "signatures": block["signatures"],
         # Every position above was drawn on the rendered page and looked at for this form.
         "details_verified": True,
         "stamp": block["stamp"],

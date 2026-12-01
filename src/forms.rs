@@ -74,6 +74,16 @@ pub struct Statement {
     pub text: String,
 }
 
+/// A signature box on the statement page, and whose strokes go in it.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct SignatureBox {
+    /// `clinician` for the health professional, `confirm` for the patient's own confirmation.
+    #[serde(default)]
+    pub key: String,
+    #[serde(flatten)]
+    pub area: Rect,
+}
+
 /// The patient's own lines at the top of a continuation page.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 pub struct HeaderBlock {
@@ -114,6 +124,9 @@ pub struct FormData {
     /// Where the completion line can print without crossing the form's own printing.
     #[serde(default)]
     pub stamp: Option<FieldPos>,
+    /// Signature boxes beyond the patient's main one: the clinician's, and the confirmation panel.
+    #[serde(default)]
+    pub signatures: Vec<SignatureBox>,
     /// True only when this form's patient-detail positions have been looked at on a rendered
     /// page. The app refuses to type details into a form that has not been proven.
     #[serde(default)]

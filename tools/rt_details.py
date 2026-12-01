@@ -129,6 +129,126 @@ def page_headers(pdf) -> list[dict]:
     return out
 
 
+def statement_fields(pdf) -> dict:
+    """The health professional's and the patient's lines on the statement page.
+
+    Keys: clinician_signature (a box), clinician_name, job_title, clinician_date,
+    patient_name, patient_date, confirm_signature, confirm_name, confirm_date.
+    """
+    out: dict = {}
+    for number, page in enumerate(pdf.pages, 1):
+        words = page.extract_words()
+        rules = [
+            line
+            for line in page.lines
+            if abs(line["bottom"] - line["top"]) < 2.0 and line["x1"] - line["x0"] > 60.0
+        ]
+
+        def label_at(text: str, _words=words) -> list[dict]:
+            return [w for w in _words if w["text"].lower().strip() == text]
+
+        def line_below(hit: dict, width_floor: float = 60.0, _rules=rules) -> dict | None:
+            below = [
+                line for line in _rules
+                if line["top"] >= hit["bottom"] - 2.0 and line["top"] - hit["bottom"] < 40.0
+            ]
+            same_column = [line for line in below if abs(line["x0"] - hit["x0"]) < 25.0]
+            candidates = same_column or below
+            if not candidates:
+                return None
+            rule = min(candidates, key=lambda line: line["top"])
+            if rule["x1"] - rule["x0"] < width_floor:
+                return None
+            return rule
+
+        def as_field(hit: dict, _page=page, _number=number) -> dict | None:
+            rule = line_below(hit)
+            if rule is None:
+                return None
+            return {
+                "page": _number,
+                "x": round(hit["x0"], 2),
+                "y": round(_page.height - rule["top"] + 2.0, 2),
+                "size": 9.5,
+                "max_width": round(min(rule["x1"], _page.width - 30.0) - hit["x0"] - 4.0, 2),
+            }
+
+        def as_box(hit: dict, height: float = 16.0, _page=page, _number=number) -> dict | None:
+            rule = line_below(hit, width_floor=80.0)
+            if rule is None:
+                return None
+            return {
+                "page": _number,
+                "x": round(hit["x0"], 2),
+                "y": round(_page.height - rule["top"] + 2.0, 2),
+                "width": round(min(rule["x1"], _page.width - 30.0) - hit["x0"] - 4.0, 2),
+                "height": height,
+            }
+
+        signatures = [w for w in label_at("signature:") if w["x0"] < 430.0]
+        right_signatures = [w for w in label_at("signature:") if w["x0"] >= 430.0]
+        dates = label_at("date:")
+        names = label_at("name:")
+
+        if signatures:
+            hp = max(signatures, key=lambda w: w["top"] * -1)
+            patient = min(signatures, key=lambda w: w["top"] * -1)
+            if box := as_box(hp):
+                out.setdefault("clinician_signature", box)
+            if box := as_box(patient):
+                out.setdefault("patient_statement_signature", box)
+
+            near_hp_date = min(
+                (d for d in dates if d["x0"] > 250.0 and abs(d["top"] - hp["top"]) < 40.0),
+                key=lambda d: abs(d["top"] - hp["top"]),
+                default=None,
+            )
+            if near_hp_date and (field := as_field(near_hp_date)):
+                out.setdefault("clinician_date", field)
+
+            below_names = [n for n in names if n["x0"] < 430.0 and n["top"] > hp["top"]]
+            if below_names:
+                hp_name = min(below_names, key=lambda n: n["top"])
+                if field := as_field(hp_name):
+                    out.setdefault("clinician_name", field)
+                job = min(
+                    (w for w in words if w["text"].lower() == "job"),
+                    key=lambda w: abs(w["top"] - hp_name["top"]),
+                    default=None,
+                )
+                if job is not None and (field := as_field(job)):
+                    out.setdefault("job_title", field)
+
+            patient_names = [n for n in names if n["x0"] < 430.0 and n["top"] > patient["top"]]
+            if patient_names:
+                patient_name = min(patient_names, key=lambda n: n["top"])
+                if field := as_field(patient_name):
+                    out.setdefault("patient_name", field)
+                near_patient_date = min(
+                    (d for d in dates if abs(d["top"] - patient_name["top"]) < 12.0),
+                    key=lambda d: abs(d["top"] - patient_name["top"]),
+                    default=None,
+                )
+                if near_patient_date and (field := as_field(near_patient_date)):
+                    out.setdefault("patient_date", field)
+
+        if right_signatures:
+            confirm_sig = min(right_signatures, key=lambda w: w["top"])
+            if box := as_box(confirm_sig, height=14.0):
+                out.setdefault("confirm_signature", box)
+            right_names = [n for n in names if n["x0"] >= 430.0]
+            if right_names:
+                closest = min(right_names, key=lambda n: abs(n["top"] - confirm_sig["top"]))
+                if field := as_field(closest):
+                    out.setdefault("confirm_name", field)
+            right_dates = [d for d in dates if d["x0"] >= 430.0]
+            if right_dates:
+                closest = min(right_dates, key=lambda d: abs(d["top"] - confirm_sig["top"]))
+                if field := as_field(closest):
+                    out.setdefault("confirm_date", field)
+    return out
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("form_id")

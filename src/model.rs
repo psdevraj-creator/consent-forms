@@ -30,6 +30,7 @@ pub enum Detail {
     NhsNumber,
     Hospital,
     Consultant,
+    JobTitle,
     Requirements,
 }
 
@@ -46,6 +47,7 @@ impl Detail {
             Detail::NhsNumber => "nhs_number",
             Detail::Hospital => "hospital",
             Detail::Consultant => "consultant",
+            Detail::JobTitle => "job_title",
             Detail::Requirements => "requirements",
         }
     }
@@ -62,13 +64,14 @@ impl Detail {
             Detail::NhsNumber => "NHS number",
             Detail::Hospital => "Name of hospital",
             Detail::Consultant => "Responsible consultant or therapeutic radiographer",
+            Detail::JobTitle => "Your job title",
             Detail::Requirements => "Special requirements (transport, interpreter, assistance)",
         }
     }
 
     /// Every line the app can type, in the order they are offered.
     #[must_use]
-    pub fn all() -> [Detail; 9] {
+    pub fn all() -> [Detail; 10] {
         [
             Detail::Name,
             Detail::Surname,
@@ -78,6 +81,7 @@ impl Detail {
             Detail::NhsNumber,
             Detail::Hospital,
             Detail::Consultant,
+            Detail::JobTitle,
             Detail::Requirements,
         ]
     }
@@ -97,6 +101,7 @@ impl Detail {
             "nhs_number" => Detail::NhsNumber,
             "hospital" => Detail::Hospital,
             "consultant" => Detail::Consultant,
+            "job_title" => Detail::JobTitle,
             "requirements" => Detail::Requirements,
             _ => return None,
         })
@@ -187,6 +192,8 @@ pub struct AppState {
     pub details_on: bool,
     pub details: Details,
     pub signature: Vec<Stroke>,
+    /// The health professional's own signature, drawn on a second pad.
+    pub clinician_signature: Vec<Stroke>,
     pub initials: Vec<Stroke>,
 }
 
@@ -209,6 +216,7 @@ pub enum Action {
     SetDetailsOn(bool),
     SetDetail(Detail, String),
     SetSignature(Vec<Stroke>),
+    SetClinicianSignature(Vec<Stroke>),
     SetInitials(Vec<Stroke>),
     Purge,
 }
@@ -293,6 +301,7 @@ pub fn reduce(state: &Rc<AppState>, action: Action) -> Rc<AppState> {
         }
         Action::SetDetail(detail, value) => next.details.set(detail, value),
         Action::SetSignature(strokes) => next.signature = strokes,
+        Action::SetClinicianSignature(strokes) => next.clinician_signature = strokes,
         Action::SetInitials(strokes) => next.initials = strokes,
         Action::Purge => return Rc::new(AppState::default()),
     }

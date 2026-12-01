@@ -148,8 +148,27 @@ pub fn fill_at(
 
 /// The text to print on a given printed line, if the clinician filled the matching box.
 fn detail_text(key: &str, details: &crate::model::Details, signed_on: &str) -> Option<String> {
-    if key == "consent_date" {
-        return Some(signed_on.to_owned());
+    match key {
+        "consent_date" | "clinician_date" | "patient_date" | "confirm_date" => {
+            return Some(signed_on.split(' ').next().unwrap_or(signed_on).to_owned());
+        }
+        // The health professional's name line repeats the responsible clinician, and the patient's
+        // name lines repeat the patient's name.
+        "clinician_name" => return details.value_for("consultant").map(str::to_owned),
+        "patient_name" | "confirm_name" => {
+            if let Some(name) = details.value_for("name") {
+                return Some(name.to_owned());
+            }
+            // SACT forms print surname and given names separately.
+            let surname = details.value_for("surname").unwrap_or("");
+            let given = details.value_for("given_names").unwrap_or("");
+            let joined = format!("{given} {surname}").trim().to_owned();
+            if joined.is_empty() {
+                return None;
+            }
+            return Some(joined);
+        }
+        _ => {}
     }
     details.value_for(key).map(str::to_owned)
 }
@@ -298,6 +317,24 @@ fn add_details(
                         .or_default()
                         .push(Mark::Pen { points });
                 }
+            }
+        }
+    }
+
+    // The clinician's signature and the patient's confirmation panel.
+    for signature in &form.signatures {
+        let strokes = if signature.key == "clinician" {
+            &state.clinician_signature
+        } else {
+            &state.signature
+        };
+        for stroke in strokes {
+            let points = pen_points(&signature.area, stroke);
+            if points.len() > 1 {
+                marks
+                    .entry(signature.area.page)
+                    .or_default()
+                    .push(Mark::Pen { points });
             }
         }
     }
@@ -883,6 +920,7 @@ mod tests {
             (Detail::Identifier, "123 456 7890"),
             (Detail::Hospital, "St Elsewhere's Hospital"),
             (Detail::Consultant, "Dr A Consultant"),
+            (Detail::JobTitle, "Consultant Clinical Oncologist"),
             (Detail::Requirements, "Interpreter - Polish"),
         ] {
             state.details.set(detail, value.to_owned());
@@ -892,6 +930,9 @@ mod tests {
         }];
         state.initials = vec![crate::model::Stroke {
             points: vec![(0.2, 0.2), (0.5, 0.8), (0.8, 0.2)],
+        }];
+        state.clinician_signature = vec![crate::model::Stroke {
+            points: vec![(0.15, 0.35), (0.45, 0.65), (0.7, 0.3), (0.9, 0.55)],
         }];
         state
     }

@@ -383,6 +383,7 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                                 details_on={state.details_on}
                                 details={state.details.clone()}
                                 signature={state.signature.clone()}
+                                clinician_signature={state.clinician_signature.clone()}
                                 initials={state.initials.clone()}
                                 can_sign={!state.reviewed.is_empty()}
                                 dispatch={dispatch.clone()}
@@ -1182,6 +1183,7 @@ struct DetailsBlockProps {
     details_on: bool,
     details: Details,
     signature: Vec<Stroke>,
+    clinician_signature: Vec<Stroke>,
     initials: Vec<Stroke>,
     can_sign: bool,
     dispatch: Callback<Action>,
@@ -1205,6 +1207,7 @@ fn detail_lines(form: &FormData) -> Vec<Detail> {
 fn DetailsBlock(props: &DetailsBlockProps) -> Html {
     let signature_canvas = use_node_ref();
     let initials_canvas = use_node_ref();
+    let clinician_canvas = use_node_ref();
     // Per page session: the clinician accepts responsibility once, then the mode may be used.
     let accepted = use_state(|| false);
     let asking = use_state(|| false);
@@ -1343,8 +1346,7 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
 
                     if !props.form.initials.is_empty() {
                         <div class="pad-block pad-block-small">
-                            <h3 class="pad-title">{"Patient initials"}</h3>
-                            <PenPad
+                            <h3 class="pad-title">{"Patient initials"}</h3>                            <PenPad
                                 canvas_ref={initials_canvas.clone()}
                                 width={150}
                                 height={70}
@@ -1376,6 +1378,45 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
                             </button>
                             <p class="hint">
                                 {"Printed in the \"Patient initials\" box on every page that has one."}
+                            </p>
+                        </div>
+                    }
+
+                    if props.form.signatures.iter().any(|s| s.key == "clinician") {
+                        <div class="pad-block">
+                            <h3 class="pad-title">{"Your signature (health professional)"}</h3>
+                            <PenPad
+                                canvas_ref={clinician_canvas.clone()}
+                                width={520}
+                                height={110}
+                                disabled={!props.can_sign}
+                                strokes={props.clinician_signature.clone()}
+                                on_change={{
+                                    let dispatch = props.dispatch.clone();
+                                    Callback::from(move |strokes: Vec<Stroke>| {
+                                        dispatch.emit(Action::SetClinicianSignature(strokes));
+                                    })
+                                }}
+                                on_begin={Callback::from(|_: ()| ())}
+                            />
+                            <button
+                                type="button"
+                                class="link-button"
+                                onclick={{
+                                    let dispatch = props.dispatch.clone();
+                                    let canvas_ref = clinician_canvas.clone();
+                                    Callback::from(move |_: MouseEvent| {
+                                        if let Some(canvas) = canvas_ref.cast::<HtmlCanvasElement>() {
+                                            pad_clear(&canvas);
+                                        }
+                                        dispatch.emit(Action::SetClinicianSignature(Vec::new()));
+                                    })
+                                }}
+                            >
+                                {"Clear my signature"}
+                            </button>
+                            <p class="hint">
+                                {"Goes in the \"Signature\" line of the health professional statement."}
                             </p>
                         </div>
                     }
