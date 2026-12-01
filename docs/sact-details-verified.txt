@@ -107,3 +107,9 @@ colorectal-capecitabine-and-mitomycin
 colorectal-capecitabine-and-mitomycin-with-radiotherapy
 colorectal-capecitabine-with-radiotherapy
 colorectal-capecitabine-with-radiotherapy-74a409
+colorectal-carboplatin-and-paclitaxel
+colorectal-carboplatin-and-paclitaxel-9e9e6e
+colorectal-cetuximab-with-folfiri
+colorectal-cetuximab-with-folfox
+colorectal-cisplatin-and-capecitabine
+colorectal-cisplatin-and-fluorouracil

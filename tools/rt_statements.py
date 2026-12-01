@@ -87,11 +87,11 @@ def boxes(page: pdfplumber.page.Page) -> list[dict]:
 
 
 def items_on(page: pdfplumber.page.Page, skip: set[tuple[int, int]]) -> list[dict]:
-    """Boxes on this page with the words that belong to each.
+    """Boxes on this page with the words that belong to each, read column by column.
 
-    `skip` holds the side-effect boxes, already captured elsewhere. Reading stays on the box's
-    own line: that keeps a statement in the left column from picking up the panel on the right.
-    Long statements are truncated with an ellipsis rather than guessed at.
+    These forms often print two columns of options side by side ("Site and side" on the left,
+    "Radiotherapy to the neck" on the right). Reading a line straight across mixes them, so the
+    boxes are first clustered into columns and each column is read on its own.
     """
     words = [
         {
@@ -114,103 +114,107 @@ def items_on(page: pdfplumber.page.Page, skip: set[tuple[int, int]]) -> list[dic
     if not candidates:
         return []
 
-    items = []
-    for box in candidates:
-        label = ""
-        on_line = [other for other in candidates if abs(other["y"] - box["y"]) < LINE_TOLERANCE]
-        first = min(on_line, key=lambda other: other["x"])
-
-        kept: list[dict] = []
-        previous_end = None
-        for word in sorted(
-            (
-                word
-                for word in words
-                if abs(word["y"] - box["y"]) < LINE_TOLERANCE
-                and word["x0"] > box["x1"] - 0.5
-                and word["x0"] - box["x1"] < (170.0 if box["x"] > 420.0 else 430.0)
-            ),
-            key=lambda w: w["x0"],
-        ):
-            if previous_end is not None and word["x0"] - previous_end > 22.0:
-                break
-            kept.append(word)
-            previous_end = word["x1"]
-
-        if len(on_line) > 1:
-            label = "" if box["x"] > 420.0 else join_glyphs(
-                sorted(
-                    (
-                        word
-                        for word in words
-                        if abs(word["y"] - box["y"]) < LINE_TOLERANCE
-                        and word["x1"] < first["x"] - 1.0
-                        and word["x0"] > first["x"] - 300.0
-                    ),
-                    key=lambda w: w["x0"],
-                )
-            )
-            own = tidy(kept[0]["text"]).split("/")[0].strip() if kept else ""
-            text = f"{label} {own}".strip()
-        elif box["x"] > 420.0:
-            first_word = tidy(kept[0]["text"]).strip().lower() if kept else ""
-            text = (
-                tidy(kept[0]["text"])
-                if first_word in {"interpreter", "witness", "patient", "parent"}
-                else join_glyphs(kept)
-            )
+    # Cluster the boxes into printed columns by their x position.
+    columns: list[list[dict]] = []
+    for box in sorted(candidates, key=lambda b: b["x"]):
+        if columns and abs(box["x"] - columns[-1][0]["x"]) < 40.0:
+            columns[-1].append(box)
         else:
-            label = join_glyphs(
-                sorted(
-                    (
-                        word
-                        for word in words
-                        if abs(word["y"] - box["y"]) < LINE_TOLERANCE
-                        and word["x1"] < first["x"] - 1.0
-                        and word["x0"] > first["x"] - 300.0
-                    ),
-                    key=lambda w: w["x0"],
-                )
+            columns.append([box])
+
+    items: list[dict] = []
+    for index, column in enumerate(columns):
+        left = min(box["x"] for box in column) - 8.0
+        right = (
+            columns[index + 1][0]["x"] - 12.0
+            if index + 1 < len(columns)
+            else page.width - 20.0
+        )
+        ordered = sorted(column, key=lambda b: -b["y"])
+        top_box = ordered[0]
+
+        # The heading of a column usually sits above its first box, inside the same column.
+        heading = ""
+        above = [
+            word for word in words
+            if 2.0 < word["y"] - top_box["y"] < 30.0
+            and word["x0"] >= left - 20.0
+            and word["x1"] <= right
+        ]
+        if above:
+            nearest = max(above, key=lambda w: w["y"])["y"]
+            heading = join_glyphs(
+                sorted((w for w in above if abs(w["y"] - nearest) < 3.0), key=lambda w: w["x0"])
+            ).rstrip(":").strip()
+        if not heading:
+            label_words = [
+                word for word in words
+                if abs(word["y"] - top_box["y"]) < LINE_TOLERANCE
+                and word["x1"] < top_box["x"] - 1.0
+                and word["x0"] > left - 160.0
+            ]
+            heading = join_glyphs(sorted(label_words, key=lambda w: w["x0"])).rstrip(":").strip()
+
+        for box in ordered:
+            option_words: list[dict] = []
+            previous_end = None
+            for word in sorted(
+                (
+                    word for word in words
+                    if abs(word["y"] - box["y"]) < LINE_TOLERANCE
+                    and word["x0"] > box["x"] + 6.0
+                    and word["x0"] < min(right, box["x"] + 190.0)
+                ),
+                key=lambda w: w["x0"],
+            ):
+                if previous_end is not None and word["x0"] - previous_end > 9.0:
+                    break
+                option_words.append(word)
+                previous_end = word["x1"]
+
+            option = join_glyphs(option_words).strip()
+            # A label printed to the left of the box, on its own line, names the heading.
+            same_line_label = [
+                word for word in words
+                if abs(word["y"] - box["y"]) < LINE_TOLERANCE
+                and word["x1"] < box["x"] - 1.0
+                and word["x0"] > left - 160.0
+            ]
+            left_text = join_glyphs(sorted(same_line_label, key=lambda w: w["x0"])).strip()
+            if left_text.rstrip().endswith(":") and len(left_text) < 70:
+                heading = left_text.rstrip(":").strip()
+
+            # Otherwise a label printed just above this box — never a line that carries an option.
+            column_rows = [other["y"] for other in column]
+            above_box = [
+                word for word in words
+                if 2.0 < word["y"] - box["y"] < 30.0
+                and word["x0"] >= left - 20.0
+                and word["x1"] <= right
+                and not any(abs(word["y"] - row) < LINE_TOLERANCE for row in column_rows)
+            ]
+            if above_box:
+                nearest = max(above_box, key=lambda w: w["y"])["y"]
+                candidate = join_glyphs(
+                    sorted(
+                        (w for w in above_box if abs(w["y"] - nearest) < 3.0),
+                        key=lambda w: w["x0"],
+                    )
+                ).strip()
+                if candidate and (candidate.endswith(":") or len(candidate) < 25):
+                    heading = candidate.rstrip(":").strip()
+
+            text = f"{heading}: {option}" if heading else option
+            items.append(
+                {
+                    "x": box["x"],
+                    "y": box["y"],
+                    "text": " ".join(text.split()),
+                    "label": heading,
+                }
             )
-            text = f"{label} {join_glyphs(kept)}".strip()
 
-        text = " ".join(tidy(text).split())
-        if text.startswith("(Tick as appropriate)"):
-            text = text[len("(Tick as appropriate)"):].strip()
-        # A statement that wraps continues on the following lines until it ends.
-        if text and text[-1] not in ".:;?" and box["x"] <= 420.0:
-            left = min((w["x0"] for w in kept), default=box["x1"]) - 260.0
-            right = max((w["x1"] for w in kept), default=box["x1"] + 300.0) + 8.0
-            cursor = box["y"] - 13.5
-            for _ in range(4):
-                more = sorted(
-                    (
-                        word
-                        for word in words
-                        if abs(word["y"] - cursor) < 6.0
-                        and word["x0"] > max(left, 30.0)
-                        and word["x1"] < right
-                    ),
-                    key=lambda w: w["x0"],
-                )
-                if not more:
-                    break
-                # A wrapped sentence carries on in lower case; a new row starts with a capital.
-                if not more[0]["text"][:1].islower():
-                    break
-                text = f"{text} {join_glyphs(more)}".strip()
-                cursor -= 13.5
-                if text[-1] in ".:;?":
-                    break
-        if len(text) > 400:
-            text = text[:397].rstrip() + "…"
-        if not text:
-            continue
-        items.append({"x": box["x"], "y": box["y"], "text": text, "label": label.rstrip(":").strip()})
-
-    items.sort(key=lambda item: (-item["y"], item["x"]))
-    for index, item in enumerate(items):
-        item["index"] = index
+    items.sort(key=lambda item: (item["x"], -item["y"]))
     return items
 
 
@@ -285,26 +289,17 @@ def _repair_yes_no_pairs(items: list[dict]) -> list[dict]:
     while index < len(items):
         item = items[index]
         text = item["text"]
-        if " Yes with " in text and text.rstrip().endswith(": No"):
-            head, tail = text.split(" Yes with ", 1)
-            tail = tail[: -len(": No")].rstrip()
-            heading = f"{head.strip()} {tail.strip()}:"
-            first = {**item, "text": f"{heading} Yes", "group": heading.rstrip(":")}
-            out.append(first)
-            # The following item is the same pair's "No" (sometimes duplicated).
-            index += 1
-            while index < len(items) and items[index]["text"].strip().startswith(tail):
-                index += 1
-            out.append(
-                {
-                    **item,
-                    "x": items[index - 1]["x"],
-                    "y": items[index - 1]["y"],
-                    "text": f"{heading} No",
-                    "group": heading.rstrip(":"),
-                }
-            )
-            continue
+        if text.rstrip().endswith("Yes with"):
+            head = text.rstrip()[: -len("Yes with")].rstrip().rstrip(":").strip()
+            # The following row carries the tail of the heading and the "No" option.
+            if index + 1 < len(items):
+                nxt = items[index + 1]
+                tail = nxt["text"].split(":")[0].strip()
+                heading = f"{head} {tail}:"
+                out.append({**item, "text": f"{heading} Yes", "group": heading.rstrip(":")})
+                out.append({**nxt, "text": f"{heading} No", "group": heading.rstrip(":")})
+                index += 2
+                continue
         out.append(item)
         index += 1
     for new_index, item in enumerate(out):

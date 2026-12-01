@@ -75,8 +75,22 @@ so the list is readable, but this needs one more pass before release: the reliab
 each printed line as a whole and render its options inline, rather than reconstructing labels
 box by box.
 
-**Done so far: 102 of 520**, recorded in `docs/sact-details-verified.txt`. Continue with
-`python tools/sact_sweep.py --check`, which prints the next id.
+**Next task, in this order**
+
+1. **SACT statements read badly.** On the chemotherapy forms the declaration text is stitched
+   from rows that cross the printed columns, so entries come out as "I have explained the course
+   of treatment and" or "I have discussed the side effects of the recommended straight away or in
+   the future". The radiotherapy extractor (`tools/rt_statements.py`) now reads column by column
+   and repairs wrapped Yes/No pairs; the SACT one (`build_statements` in
+   `tools/draft_form_fields.py`, driven by `page_rows`) needs the same treatment: cluster the
+   boxes into printed columns, read each column on its own, and keep a wrapped sentence whole.
+   This does not affect where the ticks print — those are already verified — only the wording on
+   the page.
+2. **Resume the SACT details sweep** at 114 of 520 (`python tools/sact_sweep.py --check`).
+3. **The Store package**: `store/` folder with the MSIX shell, icons, listing text, privacy
+   policy; the IT page and intranet zip already exist in `site/it/`.
+
+**Done so far: 114 of 520**, recorded in `docs/sact-details-verified.txt`.
 
 Two findings from the sweep so far, both benign: thirteen forms print no consultant line in the
 patient block (the only "Consultant:" on them is the footer), so the app correctly offers none;

@@ -187,6 +187,31 @@ fn Workspace(props: &WorkspaceProps) -> Html {
         .cloned();
     let form: Option<Rc<Loaded>> = (*loaded).clone();
 
+    // The page follows the paper: whatever the form prints before its side-effect tables comes
+    // first, and the statements printed after them come after.
+    let (early_statements, late_statements) = match form.as_deref() {
+        Some(loaded_form) => {
+            let first_side_page = loaded_form
+                .data
+                .side_effects
+                .iter()
+                .map(|tick| tick.page)
+                .min()
+                .unwrap_or(u32::MAX);
+            let mut early = Vec::new();
+            let mut late = Vec::new();
+            for statement in &loaded_form.data.statements {
+                if statement.page <= first_side_page {
+                    early.push(statement.clone());
+                } else {
+                    late.push(statement.clone());
+                }
+            }
+            (early, late)
+        }
+        None => (Vec::new(), Vec::new()),
+    };
+
     let on_purge = {
         let purge_armed = purge_armed.clone();
         let dispatch = dispatch.clone();
@@ -280,11 +305,17 @@ fn Workspace(props: &WorkspaceProps) -> Html {
         let state = state.clone();
         let notice = notice.clone();
         let template_id = template_id.clone();
+        let blank = *blank;
         Callback::from(move |_: MouseEvent| {
             let Some(form) = loaded.as_ref() else {
                 return;
             };
-            match document::build(form, &state) {
+            let saved_result = if blank {
+                document::build_blank_with_patient_copy(form)
+            } else {
+                document::build_with_patient_copy(form, &state)
+            };
+            match saved_result {
                 Ok(bytes) => {
                     let name = match (template_id.as_deref(), state.details_on) {
                         (Some(id), true) => format!(
@@ -377,6 +408,12 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                                 other_notes={state.other_notes.clone()}
                                 dispatch={dispatch.clone()}
                             />
+                            <DeclarationsBlock
+                                title={"Statements on page 1".to_string()}
+                                statements={early_statements.clone()}
+                                declared={state.declared.clone()}
+                                dispatch={dispatch.clone()}
+                            />
                             <DetailsBlock
                                 form={form.data.clone()}
                                 available={form.data.can_take_details()}
@@ -389,7 +426,8 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                                 dispatch={dispatch.clone()}
                             />
                             <DeclarationsBlock
-                                statements={form.data.statements.clone()}
+                                title={"Statements and choices later in this form".to_string()}
+                                statements={late_statements.clone()}
                                 declared={state.declared.clone()}
                                 dispatch={dispatch.clone()}
                             />
@@ -981,6 +1019,7 @@ fn SideEffectsBlock(props: &SideEffectsBlockProps) -> Html {
 
 #[derive(Properties, PartialEq)]
 struct DeclarationsBlockProps {
+    title: String,
     statements: Vec<Statement>,
     declared: std::collections::BTreeSet<usize>,
     dispatch: Callback<Action>,
@@ -1022,7 +1061,7 @@ fn DeclarationsBlock(props: &DeclarationsBlockProps) -> Html {
     html! {
         <section class="panel">
             <div class="panel-head">
-                <h2 class="panel-title">{"Statements and choices on this form"}</h2>
+                <h2 class="panel-title">{props.title.clone()}</h2>
                 <span class="tally">
                     <strong>{props.declared.len()}</strong>
                     <span>{format!(" of {} confirmed", props.statements.len())}</span>
