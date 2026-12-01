@@ -71,3 +71,15 @@ breast-paclitaxel
 breast-paclitaxel-0cf7f8
 breast-paclitaxel-7eb436
 breast-paclitaxel-900346
+breast-paclitaxel-albumin-bound
+breast-paclitaxel-albumin-bound-carboplatin
+breast-paclitaxel-e3b285
+breast-paclitaxel-e73001
+breast-paclitaxel-pertuzumab-trastuzumab
+breast-paclitaxel-trastuzumab
+breast-palbociclib
+breast-pembrolizumab-paclitaxel
+breast-pembrolizumab-paclitaxel-albumin-bound
+breast-pertuzumab-trastuzumab
+breast-ribociclib
+breast-sacituzumab-govitecan
