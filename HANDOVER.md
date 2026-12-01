@@ -1,53 +1,72 @@
 # Handover
 
-## Start here — current state (1 Dec 2026)
+## Start here — current state (1 Dec 2026, afternoon)
 
 Read this before anything else. The rest of the file is history and detail.
 
-**What is finished and shipped**
+**Finished and shipped**
 
-- **520 CRUK SACT forms** and **26 RCR radiotherapy forms**, both verified: every tick sits on a
-  printed checkbox, every printed checkbox is ticked, the render proof passes for all 546, and
-  every form has been looked at page by page with all boxes ticked.
-- Licence, NOTICE and the "no patient data" privacy model are in place; the app is on GitHub at
+- **520 CRUK SACT forms** and **26 RCR radiotherapy forms**, both verified for ticks: every tick
+  sits on a printed checkbox, every printed checkbox is ticked, render proof 546/546, and every
+  form has been looked at page by page with all boxes ticked.
+- Licence, NOTICE and the privacy model are in place; repo is
   `github.com/psdevraj-creator/consent-forms` (Apache-2.0, forms excluded and attributed).
-- Latest build is packaged in `site/`; the footer reads `build 2026-12-01`.
+- Packaged build in `site/`; footer reads `build 2026-12-01`.
 
-**What is half-built: patient details and signatures** (`docs/plan-patient-details.md`)
+**Patient details and signatures: built, and proven on all 26 radiotherapy forms**
 
-Only the *position finding* exists. Nothing is written into the PDF yet.
+A clinician can switch on *Complete on this device*. Six (RT) or five (SACT) typed lines, a
+signature pad and — where the form prints one — an initials pad. The signature cannot be drawn
+until at least one side effect is ticked. Nothing is stored; turning the mode off erases it.
 
-| Tool | Does |
+| Piece | Where |
 |---|---|
-| `python tools/rt_details_one.py <form id>` | draws the six fields and the initials box on every page of **one** form, for looking at |
-| `python tools/rt_details.py <form id> --draw` | same, page 1 only |
-| `python tools/rt_details_scan.py` | initials box, all forms (scan only, not a visual check) |
+| position finding for RT | `tools/rt_details.py`, `rt_details_scan.py`, `rt_details_one.py` |
+| bundle gains `fields`, `initials`, `signature`, `stamp`, `details_verified` | `tools/import_rt.py` |
+| state (details, strokes, zeroed on drop) | `src/model.rs` |
+| drawing text, pen strokes and the stamp | `src/overlay.rs` |
+| the panel and the two pads | `src/app.rs` |
 
-Verified so far — **7 of 26** forms, page 1, fields only:
-`rt-anal`, `rt-benign-skin-cancer`, `rt-bladder`, `rt-brachytherapy`, `rt-brain-tumours`,
-`rt-gynaecologic-ebrt`, `rt-gynaecologic-vaginal-vault`.
-Initials box verified: `rt-anal` (p2–4), `rt-benign-skin-cancer` (p2).
+**Radiotherapy is signed off.** All 26 forms were looked at with real values drawn in: details on
+their printed lines, signature inside the consent band, initials in the pink box, stamp clear of
+the form's own printing. Proofs live in `target/signed/`, one image per form in `target/sweep/`,
+made by `python tools/rt_signed_sweep.py <id>`.
 
-**Next step, exactly:** continue with `rt-high-dose-rate-brachytherapy`, then `rt-hn-lower`,
-`rt-hn-upper`, `rt-low-dose-rate-brachytherapy`, `rt-lung-factioned`, `rt-lung-sabr`,
-`rt-lymphoma`, `rt-oesophageal`, `rt-palliative`, `rt-pancreatic`, `rt-prostate`, `rt-rectal`,
-`rt-sarcoma-cap`, `rt-sarcoma-extremity`, `rt-sarcoma-hn`, `rt-skin-cancer`,
-`rt-srssrt-brain-tumours`, `rt-srssrt-vestibular`, `rt-breast`, `rt-gynaecologic-ebrt` (initials),
-`rt-generic` (blank template). For each: run `rt_details_one.py`, **look at page 1**, then look at
-one page that prints an initials box.
+**SACT is mid-sweep.** The mechanism works, but each of the 520 forms has to be looked at before
+its positions are trusted. The ledger is `docs/sact-details-verified.txt` — a form is added only
+after its image has been looked at.
+
+```
+python tools/sact_sweep.py --proof <id>     # draws details + signature + stamp, writes target/sact-sweep/<id>.png
+python tools/sact_sweep.py --verify <id>    # record it in the ledger, after looking
+python tools/sact_sweep.py --check          # how many done, and the next id
+python tools/sact_sweep.py --apply          # write stamp + details_verified into the ledger's bundles
+```
+
+**Done so far: 1 of 520** — `advanced-systemic-mastocytosis-avapritinib`. Next is
+`advanced-systemic-mastocytosis-midostaurin`.
+
+Until `--apply` runs, every SACT form keeps `details_verified: false`, so the app hides the panel
+and no SACT form can be typed into. That gate is deliberate: nothing is written into a form from a
+position that has not been looked at.
+
+**Two rules learned the hard way in this feature**
+
+1. A pad's in-progress stroke must live in a ref, not in re-render state — otherwise the first
+   pointer move is ignored and the pad emits a one-point stroke that draws nothing.
+2. The patient-copy stamp is vertical down the left edge. A horizontal banner crossed the printed
+   "Patient name / unique identifier" line on every statement page: those pages have no top
+   margin (content reaches y=819 of 842). The left margin below x=34 is clear on every page of
+   all 546 forms — checked, not assumed.
 
 **Working rules for this project, non-negotiable**
 
 1. **One form at a time.** Look at the rendered page; do not verify by arithmetic alone.
-2. **Never** claim a form is correct from coordinates or counts. The three worst defects in this
+2. **Never** claim a form is correct from coordinates or counts. The worst defects in this
    project were invisible to the numbers and obvious to the eye.
 3. Re-import after any change to the extractors: `python tools/import_all.py --force` (SACT) or
    `python tools/import_rt.py` (RT), then regenerate proofs and re-run the checks.
 4. Nothing is written into a PDF from a position that has not been looked at on that form.
-
-**After the 26 forms are signed off:** build the Rust side — `details` and `initials` in the
-bundle, text and signature drawing in `src/overlay.rs`, the on-screen pads, the hash stamp — then
-verify with the same visual discipline.
 
 ## What this is
 

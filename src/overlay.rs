@@ -15,7 +15,7 @@ use lopdf::{dictionary, Dictionary, Document, Object, ObjectId, StringFormat};
 use sha2::{Digest, Sha256};
 
 use crate::forms::{FormData, Rect};
-use crate::model::{AppState, Detail};
+use crate::model::AppState;
 use crate::pdf::{encode_win_ansi, text_width, wrap};
 
 /// Where the completion code is printed on the statement page, in points from the bottom left.
@@ -148,25 +148,10 @@ pub fn fill_at(
 
 /// The text to print on a given printed line, if the clinician filled the matching box.
 fn detail_text(key: &str, details: &crate::model::Details, signed_on: &str) -> Option<String> {
-    let value = match key {
-        "name" => details.name.clone(),
-        "name_print" => details.name.clone(),
-        "dob" => details.dob.clone(),
-        "date_of_birth" => details.dob.clone(),
-        "identifier" => details.identifier.clone(),
-        "nhs_number" => details.identifier.clone(),
-        "hospital" => details.hospital.clone(),
-        "consultant" => details.consultant.clone(),
-        "requirements" => details.requirements.clone(),
-        "consent_date" => signed_on.to_owned(),
-        _ => return None,
-    };
-    let trimmed = value.trim();
-    if trimmed.is_empty() {
-        None
-    } else {
-        Some(trimmed.to_owned())
+    if key == "consent_date" {
+        return Some(signed_on.to_owned());
     }
+    details.value_for(key).map(str::to_owned)
 }
 
 /// Map a captured pen stroke into a printed box. The stroke is normalised 0..1 with y running
@@ -204,10 +189,10 @@ pub fn answer_code(form: &FormData, state: &AppState) -> String {
     }
     canonical.push_str(&state.other_notes);
     canonical.push('\n');
-    for detail in Detail::all() {
-        canonical.push_str(detail.key());
+    for (key, value) in state.details.entries() {
+        canonical.push_str(key);
         canonical.push('=');
-        canonical.push_str(state.details.get(detail).trim());
+        canonical.push_str(value.trim());
         canonical.push('\n');
     }
     for (label, strokes) in [("sig", &state.signature), ("ini", &state.initials)] {
@@ -643,6 +628,7 @@ fn operations_for(marks: &[Mark], open_states: usize) -> Vec<Operation> {
 mod tests {
     use super::*;
     use crate::forms::FormData;
+    use crate::model::Detail;
 
     /// One form to test against, read from disk so the repository does not have to carry
     /// Cancer Research UK's PDF. Run `python tools/import_all.py` first; without it these
@@ -868,12 +854,16 @@ mod tests {
         let mut state = AppState::default();
         state.reviewed = (0..3).collect();
         state.details_on = true;
-        state.details.name = "Mrs Example Patient".to_owned();
-        state.details.dob = "01/01/1970".to_owned();
-        state.details.identifier = "123 456 7890".to_owned();
-        state.details.hospital = "St Elsewhere's Hospital".to_owned();
-        state.details.consultant = "Dr A Consultant".to_owned();
-        state.details.requirements = "Interpreter - Polish".to_owned();
+        for (detail, value) in [
+            (Detail::Name, "Mrs Example Patient"),
+            (Detail::DateOfBirth, "01/01/1970"),
+            (Detail::Identifier, "123 456 7890"),
+            (Detail::Hospital, "St Elsewhere's Hospital"),
+            (Detail::Consultant, "Dr A Consultant"),
+            (Detail::Requirements, "Interpreter - Polish"),
+        ] {
+            state.details.set(detail, value.to_owned());
+        }
         state.signature = vec![crate::model::Stroke {
             points: vec![(0.1, 0.6), (0.4, 0.3), (0.7, 0.7), (0.95, 0.4)],
         }];
@@ -1000,7 +990,7 @@ mod tests {
         );
 
         let mut changed = signed_state();
-        changed.details.name = "Mrs Another Patient".to_owned();
+        changed.details.set(Detail::Name, "Mrs Another Patient".to_owned());
         assert_ne!(answer_code(&data, &base), answer_code(&data, &changed));
 
         let mut reticked = signed_state();

@@ -15,113 +15,142 @@ use zeroize::Zeroize;
 
 use crate::data::TherapyType;
 
-/// One of the patient-detail lines printed on the form.
+/// One of the patient-detail lines printed on a form.
+///
+/// Forms differ: the RCR radiotherapy forms print one "Patient name" line, the CRUK SACT forms
+/// print surname and given names separately. The panel therefore asks for exactly the lines the
+/// chosen form prints, and never guesses by splitting a name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Detail {
     Name,
+    Surname,
+    GivenNames,
     DateOfBirth,
     Identifier,
+    NhsNumber,
     Hospital,
     Consultant,
     Requirements,
 }
 
 impl Detail {
-    /// The key the bundle uses for this line, which is also the order they are shown in.
+    /// The key the bundle uses. `None` for a line the app never types.
     #[must_use]
-    pub fn all() -> [Detail; 6] {
-        [
-            Detail::Name,
-            Detail::DateOfBirth,
-            Detail::Identifier,
-            Detail::Hospital,
-            Detail::Consultant,
-            Detail::Requirements,
-        ]
+    pub fn key(self) -> &'static str {
+        match self {
+            Detail::Name => "name",
+            Detail::Surname => "surname",
+            Detail::GivenNames => "given_names",
+            Detail::DateOfBirth => "date_of_birth",
+            Detail::Identifier => "identifier",
+            Detail::NhsNumber => "nhs_number",
+            Detail::Hospital => "hospital",
+            Detail::Consultant => "consultant",
+            Detail::Requirements => "requirements",
+        }
     }
 
-    /// The printed label on the RCR form, reused as the on-screen label.
+    /// The line, as the form prints it.
     #[must_use]
     pub fn label(self) -> &'static str {
         match self {
             Detail::Name => "Patient name",
+            Detail::Surname => "Surname",
+            Detail::GivenNames => "Given names",
             Detail::DateOfBirth => "Date of birth",
             Detail::Identifier => "Patient unique identifier",
+            Detail::NhsNumber => "NHS number",
             Detail::Hospital => "Name of hospital",
             Detail::Consultant => "Responsible consultant or therapeutic radiographer",
             Detail::Requirements => "Special requirements (transport, interpreter, assistance)",
         }
     }
 
-    /// The bundle's field key.
+    /// Every line the app can type, in the order they are offered.
     #[must_use]
-    pub fn key(self) -> &'static str {
-        match self {
-            Detail::Name => "name",
-            Detail::DateOfBirth => "dob",
-            Detail::Identifier => "identifier",
-            Detail::Hospital => "hospital",
-            Detail::Consultant => "consultant",
-            Detail::Requirements => "requirements",
-        }
+    pub fn all() -> [Detail; 9] {
+        [
+            Detail::Name,
+            Detail::Surname,
+            Detail::GivenNames,
+            Detail::DateOfBirth,
+            Detail::Identifier,
+            Detail::NhsNumber,
+            Detail::Hospital,
+            Detail::Consultant,
+            Detail::Requirements,
+        ]
+    }
+
+    /// The detail a bundle field key stands for, if it is one the app types.
+    ///
+    /// The two libraries name the same line differently — `dob` and `date_of_birth`, `identifier`
+    /// and `nhs_number` — so both spellings are mapped here rather than in the importer.
+    #[must_use]
+    pub fn from_key(key: &str) -> Option<Detail> {
+        Some(match key {
+            "name" | "name_print" => Detail::Name,
+            "surname" => Detail::Surname,
+            "given_names" => Detail::GivenNames,
+            "dob" | "date_of_birth" => Detail::DateOfBirth,
+            "identifier" => Detail::Identifier,
+            "nhs_number" => Detail::NhsNumber,
+            "hospital" => Detail::Hospital,
+            "consultant" => Detail::Consultant,
+            "requirements" => Detail::Requirements,
+            _ => return None,
+        })
     }
 }
 
 /// Patient details typed on this device. Held in memory, then zeroed.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Details {
-    pub name: String,
-    pub dob: String,
-    pub identifier: String,
-    pub hospital: String,
-    pub consultant: String,
-    pub requirements: String,
+    /// Keyed by bundle field key, so a form only ever receives the lines it prints.
+    values: std::collections::BTreeMap<String, String>,
 }
 
 impl Details {
     #[must_use]
     pub fn get(&self, detail: Detail) -> &str {
-        match detail {
-            Detail::Name => &self.name,
-            Detail::DateOfBirth => &self.dob,
-            Detail::Identifier => &self.identifier,
-            Detail::Hospital => &self.hospital,
-            Detail::Consultant => &self.consultant,
-            Detail::Requirements => &self.requirements,
+        self.values
+            .get(detail.key())
+            .map_or("", std::string::String::as_str)
+    }
+
+    /// The value for a bundle key, whatever spelling it uses.
+    #[must_use]
+    pub fn value_for(&self, key: &str) -> Option<&str> {
+        let detail = Detail::from_key(key)?;
+        let value = self.get(detail).trim();
+        if value.is_empty() {
+            None
+        } else {
+            Some(value)
         }
     }
 
     pub fn set(&mut self, detail: Detail, value: String) {
-        match detail {
-            Detail::Name => self.name = value,
-            Detail::DateOfBirth => self.dob = value,
-            Detail::Identifier => self.identifier = value,
-            Detail::Hospital => self.hospital = value,
-            Detail::Consultant => self.consultant = value,
-            Detail::Requirements => self.requirements = value,
-        }
+        self.values.insert(detail.key().to_owned(), value);
     }
 
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        Detail::all()
-            .iter()
-            .all(|detail| self.get(*detail).trim().is_empty())
+        self.values.values().all(|value| value.trim().is_empty())
+    }
+
+    /// The details typed, in key order, for the answer code.
+    pub fn entries(&self) -> impl Iterator<Item = (&String, &String)> {
+        self.values.iter()
     }
 }
 
 impl Drop for Details {
     fn drop(&mut self) {
-        for detail in Detail::all() {
-            match detail {
-                Detail::Name => self.name.zeroize(),
-                Detail::DateOfBirth => self.dob.zeroize(),
-                Detail::Identifier => self.identifier.zeroize(),
-                Detail::Hospital => self.hospital.zeroize(),
-                Detail::Consultant => self.consultant.zeroize(),
-                Detail::Requirements => self.requirements.zeroize(),
-            }
+        for value in self.values.values_mut() {
+            value.zeroize();
         }
+        self.values.clear();
     }
 }
 

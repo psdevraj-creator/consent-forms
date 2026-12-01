@@ -1050,6 +1050,19 @@ struct DetailsBlockProps {
     dispatch: Callback<Action>,
 }
 
+/// The lines this form actually prints, in the order the app offers them.
+fn detail_lines(form: &FormData) -> Vec<Detail> {
+    let present: Vec<Detail> = form
+        .fields
+        .keys()
+        .filter_map(|key| Detail::from_key(key))
+        .collect();
+    Detail::all()
+        .into_iter()
+        .filter(|detail| present.contains(detail))
+        .collect()
+}
+
 /// The opt-in panel: type the patient's details and sign on this device.
 #[component]
 fn DetailsBlock(props: &DetailsBlockProps) -> Html {
@@ -1085,9 +1098,8 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
                       signature are lost — print or download before you leave."}
                 </p>
                 <div class="detail-grid">
-                    {for Detail::all().iter().map(|detail| {
+                    {for detail_lines(&props.form).into_iter().map(|detail| {
                         let dispatch = props.dispatch.clone();
-                        let detail = *detail;
                         let value = props.details.get(detail).to_owned();
                         html! {
                             <label class="detail-field">
@@ -1147,42 +1159,44 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
                         }
                     </div>
 
-                    <div class="pad-block pad-block-small">
-                        <h3 class="pad-title">{"Patient initials"}</h3>
-                        <PenPad
-                            canvas_ref={initials_canvas.clone()}
-                            width={150}
-                            height={70}
-                            disabled={!props.can_sign}
-                            strokes={props.initials.clone()}
-                            on_change={{
-                                let dispatch = props.dispatch.clone();
-                                Callback::from(move |strokes: Vec<Stroke>| {
-                                    dispatch.emit(Action::SetInitials(strokes));
-                                })
-                            }}
-                            on_begin={Callback::from(|_: ()| ())}
-                        />
-                        <button
-                            type="button"
-                            class="link-button"
-                            onclick={{
-                                let dispatch = props.dispatch.clone();
-                                let canvas_ref = initials_canvas.clone();
-                                Callback::from(move |_: MouseEvent| {
-                                    if let Some(canvas) = canvas_ref.cast::<HtmlCanvasElement>() {
-                                        pad_clear(&canvas);
-                                    }
-                                    dispatch.emit(Action::SetInitials(Vec::new()));
-                                })
-                            }}
-                        >
-                            {"Clear initials"}
-                        </button>
-                        <p class="hint">
-                            {"Printed in the \"Patient initials\" box on every page that has one."}
-                        </p>
-                    </div>
+                    if !props.form.initials.is_empty() {
+                        <div class="pad-block pad-block-small">
+                            <h3 class="pad-title">{"Patient initials"}</h3>
+                            <PenPad
+                                canvas_ref={initials_canvas.clone()}
+                                width={150}
+                                height={70}
+                                disabled={!props.can_sign}
+                                strokes={props.initials.clone()}
+                                on_change={{
+                                    let dispatch = props.dispatch.clone();
+                                    Callback::from(move |strokes: Vec<Stroke>| {
+                                        dispatch.emit(Action::SetInitials(strokes));
+                                    })
+                                }}
+                                on_begin={Callback::from(|_: ()| ())}
+                            />
+                            <button
+                                type="button"
+                                class="link-button"
+                                onclick={{
+                                    let dispatch = props.dispatch.clone();
+                                    let canvas_ref = initials_canvas.clone();
+                                    Callback::from(move |_: MouseEvent| {
+                                        if let Some(canvas) = canvas_ref.cast::<HtmlCanvasElement>() {
+                                            pad_clear(&canvas);
+                                        }
+                                        dispatch.emit(Action::SetInitials(Vec::new()));
+                                    })
+                                }}
+                            >
+                                {"Clear initials"}
+                            </button>
+                            <p class="hint">
+                                {"Printed in the \"Patient initials\" box on every page that has one."}
+                            </p>
+                        </div>
+                    }
                 </div>
 
                 <p class="hint signature-note">
@@ -1191,7 +1205,7 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
                       timestamp and no audit trail, because neither is possible without a server —
                       and this page has none."}
                     if !props.signature.is_empty() || !props.initials.is_empty() {
-                        {" The signature and initials you drew will be written into the form."}
+                        {" What you drew will be written into the form."}
                     }
                 </p>
             }
