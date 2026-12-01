@@ -320,7 +320,11 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                     if !*started {
                         <Intro on_start={{
                             let started = started.clone();
-                            Callback::from(move |_| started.set(true))
+                            let dispatch = dispatch.clone();
+                            Callback::from(move |full: bool| {
+                                dispatch.emit(Action::SetDetailsOn(full));
+                                started.set(true);
+                            })
                         }}
                         blank={*blank}
                         on_blank={{
@@ -451,8 +455,52 @@ fn Workspace(props: &WorkspaceProps) -> Html {
 }
 
 #[derive(Properties, PartialEq)]
+pub struct GateProps {
+    pub on_accept: Callback<MouseEvent>,
+    pub on_cancel: Callback<MouseEvent>,
+}
+
+/// The responsibility statement shown before any patient detail can be typed.
+#[component]
+pub fn Gate(props: &GateProps) -> Html {
+    html! {
+        <div class="gate" role="alertdialog" aria-label="Accept responsibility before typing details">
+            <h3 class="gate-title">{"Before you type anything about a patient"}</h3>
+            <ul class="gate-list">
+                <li>
+                    {"These details and the signature stay in this page's memory. Nothing is
+                      saved, so closing or reloading loses them."}
+                </li>
+                <li>
+                    {"This is a simple electronic signature. There is no trusted timestamp and no
+                      audit trail — the printed code is a fingerprint of these answers, not proof
+                      of who signed."}
+                </li>
+                <li>
+                    {"You are responsible for checking the printed copy before it is filed or given
+                      to the patient."}
+                </li>
+                <li>
+                    {"Your organisation's policy on identifying data, and on electronic signatures,
+                      still applies. If it does not permit this, use the ticks-only version."}
+                </li>
+            </ul>
+            <div class="gate-actions">
+                <button type="button" class="btn btn-primary" onclick={props.on_accept.clone()}>
+                    {"I accept this responsibility"}
+                </button>
+                <button type="button" class="btn" onclick={props.on_cancel.clone()}>
+                    {"Cancel"}
+                </button>
+            </div>
+        </div>
+    }
+}
+
+#[derive(Properties, PartialEq)]
 struct IntroProps {
-    on_start: Callback<MouseEvent>,
+    /// `true` when the clinician chose the version that types details and signs on screen.
+    on_start: Callback<bool>,
     blank: bool,
     on_blank: Callback<bool>,
 }
@@ -460,6 +508,32 @@ struct IntroProps {
 /// What the page is for, said plainly, before any form is chosen.
 #[component]
 fn Intro(props: &IntroProps) -> Html {
+    let asking = use_state(|| false);
+
+    let start_basic = {
+        let on_start = props.on_start.clone();
+        Callback::from(move |_: MouseEvent| on_start.emit(false))
+    };
+
+    let start_full = {
+        let asking = asking.clone();
+        Callback::from(move |_: MouseEvent| asking.set(true))
+    };
+
+    let on_accept = {
+        let on_start = props.on_start.clone();
+        let asking = asking.clone();
+        Callback::from(move |_: MouseEvent| {
+            asking.set(false);
+            on_start.emit(true);
+        })
+    };
+
+    let on_cancel = {
+        let asking = asking.clone();
+        Callback::from(move |_: MouseEvent| asking.set(false))
+    };
+
     html! {
         <div class="intro">
             <h1 class="landing-title">{"Electronic consent forms for oncology"}</h1>
@@ -474,32 +548,30 @@ fn Intro(props: &IntroProps) -> Html {
             </p>
 
             <div class="landing-cards">
-                <section class="landing-card">
-                    <h2 class="landing-card-title">{"Ticks only"}</h2>
-                    <p class="landing-card-tag">{"The default"}</p>
-                    <p class="landing-card-text">
+                <button type="button" class="landing-card landing-card-action" onclick={start_basic}>
+                    <span class="landing-card-title">{"Ticks only"}</span>
+                    <span class="landing-card-tag">{"The default · safest"}</span>
+                    <span class="landing-card-text">
                         {"No patient details and no signature are entered. Print both copies, then
                           write the details in by hand and wet-sign them."}
-                    </p>
-                    <p class="landing-card-note">
-                        {"Use this if you are unsure what your organisation permits. It is the
-                          safest choice."}
-                    </p>
-                </section>
+                    </span>
+                    <span class="landing-card-go">{"Start with ticks only →"}</span>
+                </button>
 
-                <section class="landing-card">
-                    <h2 class="landing-card-title">{"Details and signature on screen"}</h2>
-                    <p class="landing-card-tag">{"Opt-in, with your organisation's agreement"}</p>
-                    <p class="landing-card-text">
+                <button type="button" class="landing-card landing-card-action" onclick={start_full}>
+                    <span class="landing-card-title">{"Details and signature on screen"}</span>
+                    <span class="landing-card-tag">{"Opt-in, with your organisation's agreement"}</span>
+                    <span class="landing-card-text">
                         {"Names, dates and initials are typed in, and the patient signs on the
                           screen. The complete form is printed ready to file."}
-                    </p>
-                    <p class="landing-card-note">
-                        {"Only if your policy allows it. You accept responsibility before anything
-                          is typed, and nothing is stored."}
-                    </p>
-                </section>
+                    </span>
+                    <span class="landing-card-go">{"Continue to the responsibility statement →"}</span>
+                </button>
             </div>
+
+            if *asking {
+                <Gate on_accept={on_accept} on_cancel={on_cancel} />
+            }
 
             <div class="landing-where">
                 <h2 class="landing-where-title">{"Where to get it"}</h2>
@@ -522,32 +594,26 @@ fn Intro(props: &IntroProps) -> Html {
                 </div>
             </div>
 
-            <div class="landing-start">
-                <button type="button" class="btn btn-primary btn-large" onclick={props.on_start.clone()}>
-                    {"Choose a consent form"}
-                </button>
-
-                <label class="blank-toggle">
-                    <input
-                        type="checkbox"
-                        checked={props.blank}
-                        onchange={{
-                            let on_blank = props.on_blank.clone();
-                            Callback::from(move |event: Event| {
-                                let checked = event
-                                    .target_dyn_into::<web_sys::HtmlInputElement>()
-                                    .map(|input| input.checked())
-                                    .unwrap_or(false);
-                                on_blank.emit(checked);
-                            })
-                        }}
-                    />
-                    <span>
-                        <strong>{"Print blank forms"}</strong>
-                        {" — leave every box empty so the form can be completed by hand."}
-                    </span>
-                </label>
-            </div>
+            <label class="blank-toggle">
+                <input
+                    type="checkbox"
+                    checked={props.blank}
+                    onchange={{
+                        let on_blank = props.on_blank.clone();
+                        Callback::from(move |event: Event| {
+                            let checked = event
+                                .target_dyn_into::<web_sys::HtmlInputElement>()
+                                .map(|input| input.checked())
+                                .unwrap_or(false);
+                            on_blank.emit(checked);
+                        })
+                    }}
+                />
+                <span>
+                    <strong>{"Print blank forms"}</strong>
+                    {" — leave every box empty so the form can be completed by hand."}
+                </span>
+            </label>
         </div>
     }
 }
@@ -692,7 +758,7 @@ fn TreatmentBlock(props: &TreatmentBlockProps) -> Html {
                 </div>
                 <button
                     type="button"
-                    class="back-link"
+                    class="back-link is-plain"
                     onclick={{
                         let dispatch = props.dispatch.clone();
                         Callback::from(move |_: MouseEvent| dispatch.emit(Action::RestartType))
@@ -1167,37 +1233,7 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
             </div>
 
             if *asking && props.available {
-                <div class="gate" role="alertdialog" aria-label="Accept responsibility before typing details">
-                    <h3 class="gate-title">{"Before you type anything about a patient"}</h3>
-                    <ul class="gate-list">
-                        <li>
-                            {"These details and the signature stay in this page's memory. Nothing
-                              is saved, so closing or reloading loses them."}
-                        </li>
-                        <li>
-                            {"This is a simple electronic signature. There is no trusted timestamp
-                              and no audit trail — the printed code is a fingerprint of these
-                              answers, not proof of who signed."}
-                        </li>
-                        <li>
-                            {"You are responsible for checking the printed copy before it is filed
-                              or given to the patient."}
-                        </li>
-                        <li>
-                            {"Your organisation's policy on identifying data, and on electronic
-                              signatures, still applies. If it does not permit this, leave the
-                              option off."}
-                        </li>
-                    </ul>
-                    <div class="gate-actions">
-                        <button type="button" class="btn btn-primary" onclick={on_accept}>
-                            {"I accept this responsibility"}
-                        </button>
-                        <button type="button" class="btn" onclick={on_cancel}>
-                            {"Cancel"}
-                        </button>
-                    </div>
-                </div>
+                <Gate on_accept={on_accept} on_cancel={on_cancel} />
             }
 
             if !props.available {

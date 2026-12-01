@@ -101,3 +101,8 @@ colorectal-bevacizumab-with-chemotherapy
 colorectal-bevacizumab-with-fluorouracil-modified-de-gramont
 colorectal-bevacizumab-with-irinotecan-fluorouracil-folfiri
 colorectal-bevacizumab-with-oxaliplatin-capecitabine-capox
+colorectal-bevacizumab-with-oxaliplatin-fluorouracil-folfox
+colorectal-bevacizumab-with-oxaliplatin-irinotecan-fluorouracil-folfoxiri
+colorectal-capecitabine-and-mitomycin
+colorectal-capecitabine-and-mitomycin-with-radiotherapy
+colorectal-capecitabine-with-radiotherapy

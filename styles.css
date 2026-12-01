@@ -1403,6 +1403,32 @@ body {
   color: var(--text3);
 }
 
+.landing-card-action {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.landing-card-action:hover {
+  border-color: var(--nhs-blue);
+  box-shadow: 0 2px 10px rgba(0, 94, 184, 0.12);
+}
+
+.landing-card-action:focus-visible {
+  outline: 2px solid var(--nhs-blue);
+  outline-offset: 2px;
+}
+
+.landing-card-go {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--nhs-blue);
+}
+
 .landing-where {
   margin-bottom: 30px;
   padding-top: 22px;
@@ -1463,20 +1489,35 @@ body {
 }
 
 .back-link {
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
   font: inherit;
   font-size: 13px;
-  color: var(--text3);
-  background: none;
-  border: 0;
+  color: var(--text2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  justify-self: start;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .back-link:hover {
   color: var(--nhs-blue);
+  border-color: var(--nhs-blue);
+}
+
+.back-link::before {
+  content: "←";
+  font-size: 13px;
+  line-height: 1;
+}
+
+.back-link.is-plain::before {
+  content: none;
 }
 
 .landing-start {
