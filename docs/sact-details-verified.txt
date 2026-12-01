@@ -10,6 +10,8 @@ brain-cns-lomustine
 brain-cns-procarbazine-lomustine-vincristine-pcv
 brain-cns-temozolomide
 brain-cns-temozolomide-ac3b5e
+brain-cns-temozolomide-with-radiotherapy
+brain-cns-vorasidenib
 breast-abemaciclib
 breast-ac-docetaxel
 breast-ac-doxorubicin-cyclophosphamide
@@ -18,4 +20,7 @@ breast-atezolizumab-paclitaxel-albumin-bound
 breast-capecitabine
 breast-capecitabine-b3af89
 breast-capecitabine-pertuzumab-trastuzumab
+breast-capivasertib
 breast-carboplatin
+breast-carboplatin-337919
+breast-carboplatin-8ba880

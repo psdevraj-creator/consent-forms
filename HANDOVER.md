@@ -43,8 +43,8 @@ python tools/sact_sweep.py --check          # how many done, and the next id
 python tools/sact_sweep.py --apply          # write stamp + details_verified into the ledger's bundles
 ```
 
-**Done so far: 1 of 520** — `advanced-systemic-mastocytosis-avapritinib`. Next is
-`advanced-systemic-mastocytosis-midostaurin`.
+**Done so far: 25 of 520**, recorded in `docs/sact-details-verified.txt`. Continue with
+`python tools/sact_sweep.py --check`, which prints the next id.
 
 Until `--apply` runs, every SACT form keeps `details_verified: false`, so the app hides the panel
 and no SACT form can be typed into. That gate is deliberate: nothing is written into a form from a
