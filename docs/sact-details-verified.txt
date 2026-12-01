@@ -41,3 +41,15 @@ breast-ec-docetaxel
 breast-ec-docetaxel-trastuzumab
 breast-ec-epirubicin-cyclophosphamide
 breast-ec-paclitaxel
+breast-ec-paclitaxel-trastuzumab
+breast-ec-pph
+breast-ec-tph
+breast-elacestrant
+breast-epirubicin
+breast-epirubicin-c62579
+breast-epirubicin-cmf
+breast-eribulin
+breast-everolimus
+breast-everolimus-0aa686
+breast-everolimus-4295fa
+breast-gemcitabine-capecitabine

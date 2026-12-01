@@ -1631,8 +1631,52 @@ body {
   max-width: 70ch;
 }
 
+.gate {
+  margin: 14px 0 16px;
+  padding: 16px 18px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+}
+
+.gate-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.gate-list {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text2);
+}
+
+.gate-list li {
+  margin-bottom: 7px;
+}
+
+.gate-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .intro-privacy-option {
   margin-top: 10px;
+}
+
+.build-link {
+  color: var(--text3);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.build-link:hover {
+  color: var(--accent);
 }
 
 @media (max-width: 720px) {

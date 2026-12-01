@@ -371,17 +371,16 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                                 other_notes={state.other_notes.clone()}
                                 dispatch={dispatch.clone()}
                             />
-                            if form.data.can_take_details() {
-                                <DetailsBlock
-                                    form={form.data.clone()}
-                                    details_on={state.details_on}
-                                    details={state.details.clone()}
-                                    signature={state.signature.clone()}
-                                    initials={state.initials.clone()}
-                                    can_sign={!state.reviewed.is_empty()}
-                                    dispatch={dispatch.clone()}
-                                />
-                            }
+                            <DetailsBlock
+                                form={form.data.clone()}
+                                available={form.data.can_take_details()}
+                                details_on={state.details_on}
+                                details={state.details.clone()}
+                                signature={state.signature.clone()}
+                                initials={state.initials.clone()}
+                                can_sign={!state.reviewed.is_empty()}
+                                dispatch={dispatch.clone()}
+                            />
                             <DeclarationsBlock
                                 statements={form.data.statements.clone()}
                                 declared={state.declared.clone()}
@@ -436,6 +435,9 @@ fn Workspace(props: &WorkspaceProps) -> Html {
             </p>
             <p class="build-note build-note-sub">
                 {"Consent forms © Cancer Research UK / The Royal College of Radiologists — not covered by that licence."}
+            </p>
+            <p class="build-note">
+                <a class="build-link" href="/consent/it/">{"For IT departments: installing on a hospital network"}</a>
             </p>
         </div>
     }
@@ -1042,6 +1044,7 @@ fn PenPad(props: &PenPadProps) -> Html {
 #[derive(Properties, PartialEq)]
 struct DetailsBlockProps {
     form: FormData,
+    available: bool,
     details_on: bool,
     details: Details,
     signature: Vec<Stroke>,
@@ -1068,12 +1071,41 @@ fn detail_lines(form: &FormData) -> Vec<Detail> {
 fn DetailsBlock(props: &DetailsBlockProps) -> Html {
     let signature_canvas = use_node_ref();
     let initials_canvas = use_node_ref();
+    // Per page session: the clinician accepts responsibility once, then the mode may be used.
+    let accepted = use_state(|| false);
+    let asking = use_state(|| false);
 
     let on_toggle = {
         let dispatch = props.dispatch.clone();
+        let accepted = accepted.clone();
+        let asking = asking.clone();
         Callback::from(move |event: Event| {
-            dispatch.emit(Action::SetDetailsOn(checked_value(&event)));
+            if checked_value(&event) {
+                if *accepted {
+                    dispatch.emit(Action::SetDetailsOn(true));
+                } else {
+                    asking.set(true);
+                }
+            } else {
+                dispatch.emit(Action::SetDetailsOn(false));
+            }
         })
+    };
+
+    let on_accept = {
+        let dispatch = props.dispatch.clone();
+        let accepted = accepted.clone();
+        let asking = asking.clone();
+        Callback::from(move |_: MouseEvent| {
+            accepted.set(true);
+            asking.set(false);
+            dispatch.emit(Action::SetDetailsOn(true));
+        })
+    };
+
+    let on_cancel = {
+        let asking = asking.clone();
+        Callback::from(move |_: MouseEvent| asking.set(false))
     };
 
     html! {
@@ -1081,12 +1113,58 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
             <div class="panel-head">
                 <h2 class="panel-title">{"Patient details and signature"}</h2>
                 <label class="switch">
-                    <input type="checkbox" checked={props.details_on} onchange={on_toggle} />
+                    <input
+                        type="checkbox"
+                        checked={props.details_on && props.available}
+                        disabled={!props.available}
+                        onchange={on_toggle}
+                    />
                     <span>{"Complete on this device"}</span>
                 </label>
             </div>
 
-            if !props.details_on {
+            if *asking && props.available {
+                <div class="gate" role="alertdialog" aria-label="Accept responsibility before typing details">
+                    <h3 class="gate-title">{"Before you type anything about a patient"}</h3>
+                    <ul class="gate-list">
+                        <li>
+                            {"These details and the signature stay in this page's memory. Nothing
+                              is saved, so closing or reloading loses them."}
+                        </li>
+                        <li>
+                            {"This is a simple electronic signature. There is no trusted timestamp
+                              and no audit trail — the printed code is a fingerprint of these
+                              answers, not proof of who signed."}
+                        </li>
+                        <li>
+                            {"You are responsible for checking the printed copy before it is filed
+                              or given to the patient."}
+                        </li>
+                        <li>
+                            {"Your organisation's policy on identifying data, and on electronic
+                              signatures, still applies. If it does not permit this, leave the
+                              option off."}
+                        </li>
+                    </ul>
+                    <div class="gate-actions">
+                        <button type="button" class="btn btn-primary" onclick={on_accept}>
+                            {"I accept this responsibility"}
+                        </button>
+                        <button type="button" class="btn" onclick={on_cancel}>
+                            {"Cancel"}
+                        </button>
+                    </div>
+                </div>
+            }
+
+            if !props.available {
+                <p class="hint">
+                    {"Off, and not yet offered for this form: the printed position of every
+                      patient line is still being checked on this form, one at a time. Nothing is
+                      lost by that — the form prints with your ticks, and the patient details and
+                      signature are written by hand exactly as before."}
+                </p>
+            } else if !props.details_on {
                 <p class="hint">
                     {"Off, which is how this page normally runs: the form is printed with the
                       side-effect ticks only, and every patient detail and the signature are
