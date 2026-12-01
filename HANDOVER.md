@@ -43,6 +43,38 @@ python tools/sact_sweep.py --check          # how many done, and the next id
 python tools/sact_sweep.py --apply          # write stamp + details_verified into the ledger's bundles
 ```
 
+**Two versions, chosen on the landing page**
+
+| Version | What is filled on screen | What is left for the pen |
+|---|---|---|
+| **Basic** (default) | every tick, statement and choice the form prints | patient details, signatures |
+| **Full** (opt-in, behind a responsibility statement) | the same, plus patient details, signatures and initials | nothing |
+
+Both versions run entirely in the browser and store nothing.
+
+**Where the Full version stands**
+
+- Patient details on page 1: done and verified on all 26 RT forms.
+- Patient initials: done.
+- Patient signature on the statement page: done.
+- Patient name and identifier repeated on pages 2 onwards: done (bundles carry `headers`).
+- **Not yet done:** the health professional block (name, job title, signature, date), the patient's
+  name and date beside their signature, and the "Patient confirmation of consent" panel.
+
+**Statements and choices (the Basic version's completeness)**
+
+Every tickable box outside the side-effect table is now extracted for the 26 RT forms — 589 of
+them — and they print in their own printed boxes. `tools/rt_statements.py` finds them; the panel
+groups them under the form's own headings.
+
+Known limitation: the *wording* of a multi-option line is approximate. The tick positions are
+exact — verified against the printed boxes — but on lines that print several boxes side by side
+the label can come out clipped or awkward ("Concurrent systemic Yes with anti-cancer therapy: No",
+then a stray "anti-cancer therapy: No"). The page groups options under the form's own headings,
+so the list is readable, but this needs one more pass before release: the reliable fix is to read
+each printed line as a whole and render its options inline, rather than reconstructing labels
+box by box.
+
 **Done so far: 102 of 520**, recorded in `docs/sact-details-verified.txt`. Continue with
 `python tools/sact_sweep.py --check`, which prints the next id.
 

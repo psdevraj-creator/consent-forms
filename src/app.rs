@@ -991,6 +991,33 @@ fn DeclarationsBlock(props: &DeclarationsBlockProps) -> Html {
         return html! {};
     }
 
+    // The forms print a heading and then its options; the same split is used here so the list
+    // reads the way the paper does.
+    let mut rows: Vec<Html> = Vec::new();
+    let mut heading = String::new();
+    for statement in &props.statements {
+        let text = statement.text.trim();
+        let (prefix, rest) = match text.split_once(':') {
+            Some((before, after)) if before.len() < 60 && !after.trim().is_empty() => {
+                (before.trim().to_owned(), after.trim().to_owned())
+            }
+            _ => (String::new(), text.to_owned()),
+        };
+        if !prefix.is_empty() && prefix != heading {
+            heading = prefix.clone();
+            rows.push(html! { <li class="choice-heading">{prefix.clone()}</li> });
+        }
+        rows.push(html! {
+            <DeclarationRow
+                key={statement.index}
+                index={statement.index}
+                text={rest}
+                checked={props.declared.contains(&statement.index)}
+                dispatch={props.dispatch.clone()}
+            />
+        });
+    }
+
     html! {
         <section class="panel">
             <div class="panel-head">
@@ -1000,16 +1027,11 @@ fn DeclarationsBlock(props: &DeclarationsBlockProps) -> Html {
                     <span>{format!(" of {} confirmed", props.statements.len())}</span>
                 </span>
             </div>
+            <p class="hint">
+                {"Tick what applies. Each one prints in its own box on the form."}
+            </p>
             <ul class="check-list">
-                for statement in &props.statements {
-                    <DeclarationRow
-                        key={statement.index}
-                        index={statement.index}
-                        text={statement.text.clone()}
-                        checked={props.declared.contains(&statement.index)}
-                        dispatch={props.dispatch.clone()}
-                    />
-                }
+                {for rows}
             </ul>
         </section>
     }

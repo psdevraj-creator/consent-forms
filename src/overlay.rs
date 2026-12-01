@@ -240,6 +240,29 @@ fn add_details(
         });
     }
 
+    // The same two values again on every continuation page.
+    for header in &form.headers {
+        for (field, key) in [(header.name.as_ref(), "name"), (header.identifier.as_ref(), "identifier")]
+        {
+            let Some(field) = field else { continue };
+            let Some(text) = detail_text(key, &state.details, signed_on) else {
+                continue;
+            };
+            let mut size = if field.size > 0.0 { field.size } else { 9.5 };
+            if field.max_width > 0.0 {
+                while text_width(&text, size) > field.max_width && size > 5.0 {
+                    size -= 0.25;
+                }
+            }
+            marks.entry(header.page).or_default().push(Mark::Text {
+                x: field.x + 1.5,
+                y: field.y,
+                size,
+                text,
+            });
+        }
+    }
+
     if let Some(band) = form.signature.as_ref() {
         for stroke in &state.signature {
             let points = pen_points(band, stroke);
@@ -910,6 +933,46 @@ mod tests {
         let two = with_patient_copy(&filled).expect("patient copy");
         std::fs::write(out_dir.join("rt-anal-signed.pdf"), two).expect("write proof");
         println!("signed two-copy proof written");
+    }
+
+    #[test]
+    fn every_bundle_parses_as_form_data() {
+        let Ok(entries) = std::fs::read_dir("forms") else {
+            eprintln!("no bundles yet - skipping");
+            return;
+        };
+        let mut checked = 0usize;
+        let mut broken: Vec<String> = Vec::new();
+        for entry in entries {
+            let path = entry.expect("dir entry").path();
+            if path.extension().and_then(|value| value.to_str()) != Some("json") {
+                continue;
+            }
+            let Ok(text) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            match serde_json::from_str::<FormData>(&text) {
+                Ok(_) => checked += 1,
+                Err(error) => broken.push(format!(
+                    "{}: {error}",
+                    path.file_name().unwrap_or_default().to_string_lossy()
+                )),
+            }
+        }
+        assert!(
+            broken.is_empty(),
+            "{} of {checked} bundles do not match the app's schema: {:?}",
+            broken.len(),
+            &broken[..broken.len().min(5)]
+        );
+        assert!(checked > 0, "no bundles were parsed at all");
+    }
+
+    #[test]
+    fn every_bundle_parses_as_form_data_after_the_import() {
+        // Same check, named for what it protects: an importer change must not ship a bundle the
+        // app cannot read.
+        every_bundle_parses_as_form_data();
     }
 
     #[test]

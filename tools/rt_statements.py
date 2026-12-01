@@ -116,10 +116,10 @@ def items_on(page: pdfplumber.page.Page, skip: set[tuple[int, int]]) -> list[dic
 
     items = []
     for box in candidates:
+        label = ""
         on_line = [other for other in candidates if abs(other["y"] - box["y"]) < LINE_TOLERANCE]
         first = min(on_line, key=lambda other: other["x"])
 
-        # Text to the right of the box, on this line only, stopping at a column gap.
         kept: list[dict] = []
         previous_end = None
         for word in sorted(
@@ -151,29 +151,14 @@ def items_on(page: pdfplumber.page.Page, skip: set[tuple[int, int]]) -> list[dic
                 )
             )
             own = tidy(kept[0]["text"]).split("/")[0].strip() if kept else ""
-            if label and not label.endswith(":"):
-                # The label wrapped onto the next printed line; borrow its words.
-                below = join_glyphs(
-                    sorted(
-                        (
-                            word
-                            for word in words
-                            if abs(word["y"] - (box["y"] - 15.0)) < 6.0
-                            and word["x0"] < first["x"]
-                            and word["x0"] > first["x"] - 300.0
-                        ),
-                        key=lambda w: w["x0"],
-                    )
-                )
-                if below:
-                    label = f"{below} {label}".strip()
             text = f"{label} {own}".strip()
         elif box["x"] > 420.0:
             first_word = tidy(kept[0]["text"]).strip().lower() if kept else ""
-            if first_word in {"interpreter", "witness", "patient", "parent"}:
-                text = tidy(kept[0]["text"])
-            else:
-                text = join_glyphs(kept)
+            text = (
+                tidy(kept[0]["text"])
+                if first_word in {"interpreter", "witness", "patient", "parent"}
+                else join_glyphs(kept)
+            )
         else:
             label = join_glyphs(
                 sorted(
@@ -188,31 +173,40 @@ def items_on(page: pdfplumber.page.Page, skip: set[tuple[int, int]]) -> list[dic
                 )
             )
             text = f"{label} {join_glyphs(kept)}".strip()
-            # A wrapped "Concurrent systemic / anti-cancer therapy: ☐ Yes" pair.
-            if kept and tidy(kept[0]["text"]).strip().lower().startswith(("yes", "no")):
-                below = join_glyphs(
-                    sorted(
-                        (
-                            word
-                            for word in words
-                            if abs(word["y"] - (box["y"] - 15.0)) < 6.0
-                            and word["x0"] < first["x"]
-                            and word["x0"] > first["x"] - 300.0
-                        ),
-                        key=lambda w: w["x0"],
-                    )
-                )
-                own = tidy(kept[0]["text"]).strip().rstrip("/").strip()
-                text = f"{below} {label} {own}".strip() if below else f"{label} {own}".strip()
 
         text = " ".join(tidy(text).split())
         if text.startswith("(Tick as appropriate)"):
             text = text[len("(Tick as appropriate)"):].strip()
-        if len(text) > 120:
-            text = text[:117].rstrip() + "…"
+        # A statement that wraps continues on the following lines until it ends.
+        if text and text[-1] not in ".:;?" and box["x"] <= 420.0:
+            left = min((w["x0"] for w in kept), default=box["x1"]) - 260.0
+            right = max((w["x1"] for w in kept), default=box["x1"] + 300.0) + 8.0
+            cursor = box["y"] - 13.5
+            for _ in range(4):
+                more = sorted(
+                    (
+                        word
+                        for word in words
+                        if abs(word["y"] - cursor) < 6.0
+                        and word["x0"] > max(left, 30.0)
+                        and word["x1"] < right
+                    ),
+                    key=lambda w: w["x0"],
+                )
+                if not more:
+                    break
+                # A wrapped sentence carries on in lower case; a new row starts with a capital.
+                if not more[0]["text"][:1].islower():
+                    break
+                text = f"{text} {join_glyphs(more)}".strip()
+                cursor -= 13.5
+                if text[-1] in ".:;?":
+                    break
+        if len(text) > 400:
+            text = text[:397].rstrip() + "…"
         if not text:
             continue
-        items.append({"x": box["x"], "y": box["y"], "text": text})
+        items.append({"x": box["x"], "y": box["y"], "text": text, "label": label.rstrip(":").strip()})
 
     items.sort(key=lambda item: (-item["y"], item["x"]))
     for index, item in enumerate(items):
@@ -250,7 +244,7 @@ def side_effect_rows(bundle: dict, page_number: int) -> list[float]:
 
 
 def collected(form_id: str) -> list[dict]:
-    """Every statement item on one form, from its bundle's own side-effect list."""
+    """Every statement item on one form, grouped the way the form prints them."""
     bundle_path = FORMS / f"{form_id}.json"
     if not bundle_path.exists():
         return []
@@ -260,14 +254,62 @@ def collected(form_id: str) -> list[dict]:
     with pdfplumber.open(FORMS / f"{form_id}.pdf") as pdf:
         for number, page in enumerate(pdf.pages, 1):
             rows = side_effect_rows(bundle, number)
+            group = ""
+            previous_y: float | None = None
             for item in items_on(page, side_effect_points(bundle, number)):
                 if any(abs(item["y"] - row) < 8.0 for row in rows):
                     continue  # a marker on a side-effect row, already captured
                 if " ".join(item["text"].split()).lower()[:60] in known:
                     continue
+                label = item.pop("label", "")
+                if label:
+                    group = label.rstrip(":").strip()
+                elif previous_y is not None and previous_y - item["y"] > 26.0:
+                    group = ""
+                previous_y = item["y"]
                 item["page"] = number
+                item["group"] = group
                 items.append(item)
-    return items
+    return _repair_yes_no_pairs(items)
+
+
+def _repair_yes_no_pairs(items: list[dict]) -> list[dict]:
+    """Repair the "☐ Yes with ☐ No" pair that wraps across a line.
+
+    The forms print "Concurrent systemic anti-cancer therapy: ☐ Yes ☐ No". Reading word by word,
+    the first box swallows the second option and the second box keeps only the tail. Both are put
+    back into one heading with two options.
+    """
+    out: list[dict] = []
+    index = 0
+    while index < len(items):
+        item = items[index]
+        text = item["text"]
+        if " Yes with " in text and text.rstrip().endswith(": No"):
+            head, tail = text.split(" Yes with ", 1)
+            tail = tail[: -len(": No")].rstrip()
+            heading = f"{head.strip()} {tail.strip()}:"
+            first = {**item, "text": f"{heading} Yes", "group": heading.rstrip(":")}
+            out.append(first)
+            # The following item is the same pair's "No" (sometimes duplicated).
+            index += 1
+            while index < len(items) and items[index]["text"].strip().startswith(tail):
+                index += 1
+            out.append(
+                {
+                    **item,
+                    "x": items[index - 1]["x"],
+                    "y": items[index - 1]["y"],
+                    "text": f"{heading} No",
+                    "group": heading.rstrip(":"),
+                }
+            )
+            continue
+        out.append(item)
+        index += 1
+    for new_index, item in enumerate(out):
+        item["index"] = new_index
+    return out
 
 
 def main() -> int:

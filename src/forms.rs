@@ -74,6 +74,16 @@ pub struct Statement {
     pub text: String,
 }
 
+/// The patient's own lines at the top of a continuation page.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+pub struct HeaderBlock {
+    pub page: u32,
+    #[serde(default)]
+    pub name: Option<FieldPos>,
+    #[serde(default)]
+    pub identifier: Option<FieldPos>,
+}
+
 /// Everything the app needs about one form.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 pub struct FormData {
@@ -98,6 +108,9 @@ pub struct FormData {
     /// The "Patient initials" writing box on each page that prints one.
     #[serde(default)]
     pub initials: Vec<Rect>,
+    /// The patient's name and identifier repeated at the top of each continuation page.
+    #[serde(default)]
+    pub headers: Vec<HeaderBlock>,
     /// Where the completion line can print without crossing the form's own printing.
     #[serde(default)]
     pub stamp: Option<FieldPos>,
