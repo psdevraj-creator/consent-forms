@@ -18,6 +18,9 @@ mod pdf;
 /// Which build this page is running. Shown when something goes wrong so a report can say
 /// exactly which version was in use.
 pub const BUILD: &str = "2026-12-01";
+/// Microsoft Store listing. Empty until the listing is live; the landing page says it is being
+/// prepared rather than showing a link that goes nowhere.
+pub const STORE_URL: &str = "";
 
 fn main() {
     let document = web_sys::window().and_then(|window| window.document());

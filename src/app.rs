@@ -455,74 +455,92 @@ struct IntroProps {
 fn Intro(props: &IntroProps) -> Html {
     html! {
         <div class="intro">
-            <h1 class="landing-title">{"Consent forms, filled in on screen"}</h1>
+            <h1 class="landing-title">{"Electronic consent forms for oncology"}</h1>
             <p class="landing-sub">
-                {"Choose the regimen, tick what you discussed with the patient, and print two
-                  copies — one for the notes and one for the patient. It takes a few minutes
-                  instead of hunting for the right paper form."}
+                {"The national UK forms — Cancer Research UK chemotherapy regimens and Royal
+                  College of Radiologists radiotherapy — filled in on screen and printed. Two
+                  copies every time: one for the notes, one for the patient."}
             </p>
 
-            <ol class="intro-steps">
-                <li>
-                    <span class="intro-step-title">{"Choose the regimen"}</span>
-                    <span class="intro-step-text">
-                        {"The side effects come straight from the national Cancer Research UK form
-                          for that regimen, so the wording is the form's own."}
-                    </span>
-                </li>
-                <li>
-                    <span class="intro-step-title">{"Tick what you discussed"}</span>
-                    <span class="intro-step-text">
-                        {"Tick the side effects and the health professional statements. Use
-                          “Tick all” and clear the few that do not apply."}
-                    </span>
-                </li>
-                <li>
-                    <span class="intro-step-title">{"Print two copies"}</span>
-                    <span class="intro-step-text">
-                        {"One file copy and one patient copy, already stamped. Write the patient's
-                          details and signature by hand, then give them their copy."}
-                    </span>
-                </li>
-            </ol>
-
-            <p class="intro-privacy">
-                <strong>{"No confidential details are collected by default."}</strong>
-                {" The form is printed with your ticks and nothing else: name, date of birth,
-                  NHS number and signature stay blank and are written by hand after printing."}
+            <p class="landing-privacy">
+                {"In both versions below, nothing you enter leaves this browser."}
             </p>
 
-            <p class="intro-privacy intro-privacy-option">
-                <strong>{"You can choose to type the details and sign on this device."}</strong>
-                {" With a form open, switch on “Complete on this device”. What you type and draw
-                  is held in this page's memory only — never stored, never sent. It is written
-                  into the PDF you print, and the signature carries a code for those answers."}
-            </p>
+            <div class="landing-cards">
+                <section class="landing-card">
+                    <h2 class="landing-card-title">{"Ticks only"}</h2>
+                    <p class="landing-card-tag">{"The default"}</p>
+                    <p class="landing-card-text">
+                        {"No patient details and no signature are entered. Print both copies, then
+                          write the details in by hand and wet-sign them."}
+                    </p>
+                    <p class="landing-card-note">
+                        {"Use this if you are unsure what your organisation permits. It is the
+                          safest choice."}
+                    </p>
+                </section>
 
-            <button type="button" class="btn btn-primary btn-large" onclick={props.on_start.clone()}>
-                {"Choose a consent form"}
-            </button>
+                <section class="landing-card">
+                    <h2 class="landing-card-title">{"Details and signature on screen"}</h2>
+                    <p class="landing-card-tag">{"Opt-in, with your organisation's agreement"}</p>
+                    <p class="landing-card-text">
+                        {"Names, dates and initials are typed in, and the patient signs on the
+                          screen. The complete form is printed ready to file."}
+                    </p>
+                    <p class="landing-card-note">
+                        {"Only if your policy allows it. You accept responsibility before anything
+                          is typed, and nothing is stored."}
+                    </p>
+                </section>
+            </div>
 
-            <label class="blank-toggle">
-                <input
-                    type="checkbox"
-                    checked={props.blank}
-                    onchange={{
-                        let on_blank = props.on_blank.clone();
-                        Callback::from(move |event: Event| {
-                            let checked = event
-                                .target_dyn_into::<web_sys::HtmlInputElement>()
-                                .map(|input| input.checked())
-                                .unwrap_or(false);
-                            on_blank.emit(checked);
-                        })
-                    }}
-                />
-                <span>
-                    <strong>{"Print blank forms"}</strong>
-                    {" — leave every box empty so the form can be completed by hand."}
-                </span>
-            </label>
+            <div class="landing-where">
+                <h2 class="landing-where-title">{"Where to get it"}</h2>
+                <div class="landing-where-row">
+                    <span class="landing-where-label">{"On a hospital network"}</span>
+                    <span class="landing-where-text">
+                        {"Ask your IT department to install it. "}
+                        <a class="landing-link" href="/consent/it/">{"Notes for IT, and the download they need"}</a>
+                    </span>
+                </div>
+                <div class="landing-where-row">
+                    <span class="landing-where-label">{"Private practice or corporate"}</span>
+                    <span class="landing-where-text">
+                        if crate::STORE_URL.is_empty() {
+                            {"The Microsoft Store listing is being prepared."}
+                        } else {
+                            <a class="landing-link" href={crate::STORE_URL}>{"Microsoft Store"}</a>
+                        }
+                    </span>
+                </div>
+            </div>
+
+            <div class="landing-start">
+                <button type="button" class="btn btn-primary btn-large" onclick={props.on_start.clone()}>
+                    {"Choose a consent form"}
+                </button>
+
+                <label class="blank-toggle">
+                    <input
+                        type="checkbox"
+                        checked={props.blank}
+                        onchange={{
+                            let on_blank = props.on_blank.clone();
+                            Callback::from(move |event: Event| {
+                                let checked = event
+                                    .target_dyn_into::<web_sys::HtmlInputElement>()
+                                    .map(|input| input.checked())
+                                    .unwrap_or(false);
+                                on_blank.emit(checked);
+                            })
+                        }}
+                    />
+                    <span>
+                        <strong>{"Print blank forms"}</strong>
+                        {" — leave every box empty so the form can be completed by hand."}
+                    </span>
+                </label>
+            </div>
         </div>
     }
 }
@@ -547,7 +565,7 @@ fn Header(props: &HeaderProps) -> Html {
 
             <p class="privacy">
                 <span class="privacy-dot" aria-hidden="true"></span>
-                {"Runs entirely on this device · no patient details are entered or stored"}
+                {"Runs entirely on this device · nothing is stored or sent"}
             </p>
 
             <div class="topbar-actions">
