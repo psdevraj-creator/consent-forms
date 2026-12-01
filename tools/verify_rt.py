@@ -31,7 +31,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FORMS = ROOT / "forms"
 REPORTS = ROOT / "reports"
 TOLERANCE = 0.6
-FOOTER = 85.0
+FOOTER = 55.0
 
 
 def norm(text: str) -> str:

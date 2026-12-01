@@ -37,7 +37,8 @@ BOX_MIN_SIZE, BOX_MAX_SIZE = 7.0, 13.0
 PERCENT = re.compile(r"%|less than|more than", re.IGNORECASE)
 SPLIT_CAPITAL = re.compile(r"\b([A-Z]) ([a-z])")
 FOOTER = re.compile(
-    r"patient initials|to be retained|date of issue|check www|the royal college|page \d",
+    r"patient initials|to be retained|date of issue|check www|the royal college|page \d|"
+    r"continued on the next",
     re.IGNORECASE,
 )
 # Lines that close the table rather than name a side effect. A band picking one of these up is
@@ -190,15 +191,36 @@ def matrix_headers(
     return headers
 
 
+def finalise(entries: list[dict]) -> dict:
+    """Group entries by heading, and number the ticks in the same order the items appear.
+
+    The app pairs side effect *i* with tick *i*, so the two lists must be in one order. Grouping
+    by heading reorders the items, so the ticks are renumbered to follow them.
+    """
+    order: list[str] = []
+    for entry in entries:
+        if entry["heading"] not in order:
+            order.append(entry["heading"])
+
+    groups: list[dict] = []
+    ticks: list[dict] = []
+    for heading in order:
+        items = [entry for entry in entries if entry["heading"] == heading]
+        groups.append({"heading": heading, "items": [entry["text"] for entry in items]})
+        for entry in items:
+            tick = dict(entry["tick"])
+            tick["index"] = len(ticks)
+            ticks.append(tick)
+    return {"groups": groups, "side_effects": ticks}
+
+
 def extract_matrix(pdf_path: pathlib.Path) -> dict:
     """Four-column forms: one symptom per row, one box per frequency band.
 
     The boxes sit on a grid, so the row a symptom belongs to is the band between the midpoints
     of the boxes above and below it — which holds however many lines the wording wraps over.
     """
-    groups: dict[str, list[str]] = {}
-    ticks: list[dict] = []
-    index = 0
+    entries: list[dict] = []
 
     with pdfplumber.open(pdf_path) as pdf:
         for number, page in enumerate(pdf.pages, 1):
@@ -216,7 +238,7 @@ def extract_matrix(pdf_path: pathlib.Path) -> dict:
                 if 7.0 <= rect["x1"] - rect["x0"] <= 13.0
                 and 7.0 <= rect["bottom"] - rect["top"] <= 13.0
                 and rect["x0"] > 150.0
-                and rect["bottom"] < page.height - 85.0
+                and rect["bottom"] < page.height - 55.0
             ]
             if not boxes:
                 continue
@@ -287,24 +309,26 @@ def extract_matrix(pdf_path: pathlib.Path) -> dict:
                     column = min(columns, key=lambda c: abs(c - box["x0"]))
                     label = headers.get(column, "Side effects")
                     heading = f"{section} - {label}" if section else label
-                    groups.setdefault(heading, []).append(text)
-                    ticks.append(
+                    entries.append(
                         {
-                            "index": index,
-                            "page": number,
-                            "box_x": round((box["x0"] + box["x1"]) / 2.0, 2),
-                            "box_y": round(page.height - (box["top"] + box["bottom"]) / 2.0, 2),
-                            "text_x": round(min((line["x0"] for line in symptom_lines), default=40.0), 2),
-                            "y": round(page.height - box["top"] - 6.0, 2),
-                            "band": heading,
+                            "heading": heading,
+                            "text": text,
+                            "tick": {
+                                "page": number,
+                                "box_x": round((box["x0"] + box["x1"]) / 2.0, 2),
+                                "box_y": round(
+                                    page.height - (box["top"] + box["bottom"]) / 2.0, 2
+                                ),
+                                "text_x": round(
+                                    min((line["x0"] for line in symptom_lines), default=40.0), 2
+                                ),
+                                "y": round(page.height - box["top"] - 6.0, 2),
+                                "band": heading,
+                            },
                         }
                     )
-                    index += 1
 
-    return {
-        "groups": [{"heading": name, "items": items} for name, items in groups.items()],
-        "side_effects": ticks,
-    }
+    return finalise(entries)
 
 
 def extract(pdf_path: pathlib.Path) -> dict:

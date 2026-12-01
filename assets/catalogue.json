@@ -4646,7 +4646,7 @@
       "tumour_site": "Sarcoma",
       "regimen_name": "Sarcoma chest wall / abdomen / pelvis radiotherapy",
       "therapy": "radiotherapy",
-      "side_effect_count": 290,
+      "side_effect_count": 295,
       "statement_count": 0,
       "source_url": "https://www.rcr.ac.uk/media/gc5lbcv1/250128_rcr-sarcoma-cap-consent-form_v3.pdf",
       "sha256": ""
@@ -4656,7 +4656,7 @@
       "tumour_site": "Sarcoma",
       "regimen_name": "Sarcoma extremity radiotherapy",
       "therapy": "radiotherapy",
-      "side_effect_count": 215,
+      "side_effect_count": 220,
       "statement_count": 0,
       "source_url": "https://www.rcr.ac.uk/media/odulng4f/250128_rcr-sarcoma-extremity-consent-form_v3.pdf",
       "sha256": ""
