@@ -203,6 +203,8 @@ pub enum Action {
     SetAllReviewed { total: usize, ticked: bool },
     ToggleDeclaration(usize),
     SetOtherNotes(String),
+    /// Go back from the site/regimen step to the choice of library.
+    RestartType,
     /// Switch the patient-details mode on or off. Switching it off erases what was typed.
     SetDetailsOn(bool),
     SetDetail(Detail, String),
@@ -271,6 +273,15 @@ pub fn reduce(state: &Rc<AppState>, action: Action) -> Rc<AppState> {
             }
         }
         Action::SetOtherNotes(text) => next.other_notes = text,
+        Action::RestartType => {
+            next.therapy = None;
+            next.site = None;
+            next.template_id = None;
+            next.reviewed.clear();
+            next.declared.clear();
+            next.signature.clear();
+            next.initials.clear();
+        }
         Action::SetDetailsOn(on) => {
             next.details_on = on;
             if !on {

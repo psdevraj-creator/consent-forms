@@ -423,7 +423,14 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                             />
                         }
                     } else {
-                        <Landing catalogue={catalogue.clone()} dispatch={dispatch.clone()} />
+                        <Landing
+                            catalogue={catalogue.clone()}
+                            dispatch={dispatch.clone()}
+                            on_back={{
+                                let started = started.clone();
+                                Callback::from(move |_: MouseEvent| started.set(false))
+                            }}
+                        />
                     }
                 </section>
             </main>
@@ -593,6 +600,7 @@ fn Header(props: &HeaderProps) -> Html {
 struct LandingProps {
     catalogue: Rc<Catalogue>,
     dispatch: Callback<Action>,
+    on_back: Callback<MouseEvent>,
 }
 
 #[component]
@@ -620,12 +628,19 @@ fn Landing(props: &LandingProps) -> Html {
 
     html! {
         <div class="landing">
+            <p class="step-label">{"Step 1 of 3 · choose the library"}</p>
             <h1 class="landing-title">{"Which consent are you taking?"}</h1>
-            <p class="landing-sub">{"Side effects load from the national form for the regimen."}</p>
+            <p class="landing-sub">
+                {"Pick one of the two libraries below. The side effects then load from the national
+                  form for that regimen."}
+            </p>
             <div class="choices">
                 {choice(TherapyType::Sact, "A")}
                 {choice(TherapyType::Radiotherapy, "B")}
             </div>
+            <button type="button" class="back-link" onclick={props.on_back.clone()}>
+                {"← Back to the start"}
+            </button>
         </div>
     }
 }
@@ -671,10 +686,20 @@ fn TreatmentBlock(props: &TreatmentBlockProps) -> Html {
     html! {
         <section class="panel">
             <div class="panel-head">
-                <h2 class="panel-title">{"Treatment"}</h2>
-                <span class="tally">
-                    {format!("{} regimens", props.catalogue.forms.len())}
-                </span>
+                <div class="panel-head-text">
+                    <p class="step-label">{"Step 2 of 3 · choose the site and regimen"}</p>
+                    <h2 class="panel-title">{props.therapy.label()}</h2>
+                </div>
+                <button
+                    type="button"
+                    class="back-link"
+                    onclick={{
+                        let dispatch = props.dispatch.clone();
+                        Callback::from(move |_: MouseEvent| dispatch.emit(Action::RestartType))
+                    }}
+                >
+                    {"Change library"}
+                </button>
             </div>
 
             <div class="fields">
