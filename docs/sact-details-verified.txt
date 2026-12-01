@@ -1,2 +1,21 @@
 # SACT forms whose patient details, signature and stamp were looked at
 advanced-systemic-mastocytosis-avapritinib
+advanced-systemic-mastocytosis-midostaurin
+brain-cns-carboplatin-etoposide
+brain-cns-carboplatin-etoposide-3cc275
+brain-cns-carboplatin-etoposide-a45d08
+brain-cns-carboplatin-etoposide-dfb41e
+brain-cns-carboplatin-etoposide-eff30e
+brain-cns-lomustine
+brain-cns-procarbazine-lomustine-vincristine-pcv
+brain-cns-temozolomide
+brain-cns-temozolomide-ac3b5e
+breast-abemaciclib
+breast-ac-docetaxel
+breast-ac-doxorubicin-cyclophosphamide
+breast-alpelisib
+breast-atezolizumab-paclitaxel-albumin-bound
+breast-capecitabine
+breast-capecitabine-b3af89
+breast-capecitabine-pertuzumab-trastuzumab
+breast-carboplatin
