@@ -43,8 +43,13 @@ python tools/sact_sweep.py --check          # how many done, and the next id
 python tools/sact_sweep.py --apply          # write stamp + details_verified into the ledger's bundles
 ```
 
-**Done so far: 25 of 520**, recorded in `docs/sact-details-verified.txt`. Continue with
+**Done so far: 102 of 520**, recorded in `docs/sact-details-verified.txt`. Continue with
 `python tools/sact_sweep.py --check`, which prints the next id.
+
+Two findings from the sweep so far, both benign: thirteen forms print no consultant line in the
+patient block (the only "Consultant:" on them is the footer), so the app correctly offers none;
+and `melanoma-skin-nivolumab-with-relatlimab` prints its patient block as underscored text, so its
+bundle carries only three lines — the clinician handwrites the rest there.
 
 Until `--apply` runs, every SACT form keeps `details_verified: false`, so the app hides the panel
 and no SACT form can be typed into. That gate is deliberate: nothing is written into a form from a

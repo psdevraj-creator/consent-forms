@@ -95,3 +95,9 @@ breast-vinorelbine-capecitabine
 breast-vinorelbine-iv
 breast-vinorelbine-iv-86e491
 breast-vinorelbine-oral
+breast-vinorelbine-oral-430704
+colorectal-bevacizumab-with-capecitabine
+colorectal-bevacizumab-with-chemotherapy
+colorectal-bevacizumab-with-fluorouracil-modified-de-gramont
+colorectal-bevacizumab-with-irinotecan-fluorouracil-folfiri
+colorectal-bevacizumab-with-oxaliplatin-capecitabine-capox
