@@ -340,22 +340,24 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                             dispatch={dispatch.clone()}
                         />
 
-                        <SearchPanel
-                            catalogue={catalogue.clone()}
-                            query={(*query).clone()}
-                            on_query={{
-                                let query = query.clone();
-                                Callback::from(move |value: String| query.set(value))
-                            }}
-                            on_open={{
-                                let dispatch = dispatch.clone();
-                                let query = query.clone();
-                                Callback::from(move |action: Action| {
-                                    dispatch.emit(action);
-                                    query.set(String::new());
-                                })
-                            }}
-                        />
+                        if template_id.is_none() {
+                            <SearchPanel
+                                catalogue={catalogue.clone()}
+                                query={(*query).clone()}
+                                on_query={{
+                                    let query = query.clone();
+                                    Callback::from(move |value: String| query.set(value))
+                                }}
+                                on_open={{
+                                    let dispatch = dispatch.clone();
+                                    let query = query.clone();
+                                    Callback::from(move |action: Action| {
+                                        dispatch.emit(action);
+                                        query.set(String::new());
+                                    })
+                                }}
+                            />
+                        }
 
                         if *loading {
                             <section class="panel">
