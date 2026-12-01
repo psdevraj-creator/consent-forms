@@ -25,6 +25,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from rt_details import find_fields
 from rt_details_scan import initials_box, signature_box
 from rt_extract import column_centres, extract, extract_matrix
+from rt_statements import collected as collected_statements
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RT = ROOT / "sources" / "rt"
@@ -145,6 +146,7 @@ def build(entry: dict) -> dict | None:
         tick.setdefault("margin_x", None)
 
     block = patient_block(source)
+    block["statements"] = collected_statements(entry["id"])
     return {
         "id": entry["id"],
         "therapy": "radiotherapy",
@@ -156,7 +158,16 @@ def build(entry: dict) -> dict | None:
         "initials": block["initials"],
         "box_columns": [],
         "side_effects": result["side_effects"],
-        "statements": [],
+        "statements": [
+            {
+                "index": index,
+                "page": item["page"],
+                "x": item["x"],
+                "y": item["y"],
+                "text": item["text"],
+            }
+            for index, item in enumerate(block["statements"])
+        ],
         "signature": block["signature"],
         # Every position above was drawn on the rendered page and looked at for this form.
         "details_verified": True,

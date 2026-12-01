@@ -945,6 +945,7 @@ mod tests {
 
             let mut state = signed_state();
             state.reviewed = (0..data.side_effect_count()).collect();
+            state.declared = (0..data.statements.len()).collect();
             if let Ok(filled) = fill_at(&pdf, &data, &state, SIGNED_ON) {
                 if let Ok(two) = with_patient_copy(&filled) {
                     std::fs::write(out_dir.join(format!("{id}.pdf")), two).expect("write proof");

@@ -484,7 +484,7 @@ pub fn Gate(props: &GateProps) -> Html {
                 </li>
                 <li>
                     {"Your organisation's policy on identifying data, and on electronic signatures,
-                      still applies. If it does not permit this, use the ticks-only version."}
+                      still applies. If it does not permit this, use the Basic version."}
                 </li>
             </ul>
             <div class="gate-actions">
@@ -551,21 +551,22 @@ fn Intro(props: &IntroProps) -> Html {
 
             <div class="landing-cards">
                 <button type="button" class="landing-card landing-card-action" onclick={start_basic}>
-                    <span class="landing-card-title">{"Ticks only"}</span>
+                    <span class="landing-card-title">{"Basic version"}</span>
                     <span class="landing-card-tag">{"The default · safest"}</span>
                     <span class="landing-card-text">
-                        {"No patient details and no signature are entered. Print both copies, then
-                          write the details in by hand and wet-sign them."}
+                        {"Everything is completed on screen except the patient's details and the
+                          signatures. Print both copies, then write those in by hand and wet-sign
+                          them."}
                     </span>
-                    <span class="landing-card-go">{"Start with ticks only →"}</span>
+                    <span class="landing-card-go">{"Start the Basic version →"}</span>
                 </button>
 
                 <button type="button" class="landing-card landing-card-action" onclick={start_full}>
-                    <span class="landing-card-title">{"Details and signature on screen"}</span>
+                    <span class="landing-card-title">{"Full version"}</span>
                     <span class="landing-card-tag">{"Opt-in, with your organisation's agreement"}</span>
                     <span class="landing-card-text">
-                        {"Names, dates and initials are typed in, and the patient signs on the
-                          screen. The complete form is printed ready to file."}
+                        {"The patient's details, the signatures and the initials are completed on
+                          screen too, so the printed form has nothing left to fill in."}
                     </span>
                     <span class="landing-card-go">{"Continue to the responsibility statement →"}</span>
                 </button>
@@ -993,7 +994,7 @@ fn DeclarationsBlock(props: &DeclarationsBlockProps) -> Html {
     html! {
         <section class="panel">
             <div class="panel-head">
-                <h2 class="panel-title">{"Health professional statement"}</h2>
+                <h2 class="panel-title">{"Statements and choices on this form"}</h2>
                 <span class="tally">
                     <strong>{props.declared.len()}</strong>
                     <span>{format!(" of {} confirmed", props.statements.len())}</span>
