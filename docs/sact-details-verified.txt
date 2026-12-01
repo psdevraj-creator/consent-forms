@@ -24,3 +24,8 @@ breast-capivasertib
 breast-carboplatin
 breast-carboplatin-337919
 breast-carboplatin-8ba880
+breast-carboplatin-paclitaxel-and-ec-with-pembrolizumab
+breast-cmf
+breast-cyclophosphamide-methotrexate
+breast-docetaxel
+breast-docetaxel-02704c
