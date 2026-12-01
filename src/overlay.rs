@@ -519,6 +519,50 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "dev tool: writes target/proofs-two/*.pdf for the radiotherapy forms"]
+    fn write_two_copy_proofs() {
+        let forms_dir = std::path::Path::new("forms");
+        let out_dir = std::path::Path::new("target/proofs-two");
+        std::fs::create_dir_all(out_dir).expect("create proofs dir");
+
+        let mut written = 0usize;
+        for entry in std::fs::read_dir(forms_dir).expect("read forms dir") {
+            let path = entry.expect("dir entry").path();
+            if path.extension().and_then(|value| value.to_str()) != Some("json") {
+                continue;
+            }
+            let id = path
+                .file_stem()
+                .map(|value| value.to_string_lossy().to_string())
+                .unwrap_or_default();
+            if !id.starts_with("rt-") {
+                continue;
+            }
+            let Ok(json) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            let Ok(data) = serde_json::from_str::<FormData>(&json) else {
+                continue;
+            };
+            let Ok(pdf) = std::fs::read(forms_dir.join(format!("{id}.pdf"))) else {
+                continue;
+            };
+
+            let mut state = AppState::default();
+            state.reviewed = (0..data.side_effect_count()).collect();
+            state.declared = (0..data.statements.len()).collect();
+
+            if let Ok(filled) = fill(&pdf, &data, &state) {
+                if let Ok(two) = with_patient_copy(&filled) {
+                    std::fs::write(out_dir.join(format!("{id}.pdf")), two).expect("write proof");
+                    written += 1;
+                }
+            }
+        }
+        println!("two-copy proofs written: {written}");
+    }
+
+    #[test]
     fn filling_keeps_the_page_count() {
         let Some((form_pdf, data)) = sample() else {
             eprintln!("sample form not imported yet - skipping");
