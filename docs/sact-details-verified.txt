@@ -201,4 +201,7 @@ haematology-all-nelarabine
 haematology-all-nelarabine-cyclophosphamide-and-etoposide
 haematology-all-ponatinib
 haematology-all-ponatinib-eda2b0
+haematology-all-tecartus-car-t-cell-therapy
+haematology-all-ukall-14
+haematology-all-ukall-14-intensification-cns-prophylaxis
 lung-afatinib
