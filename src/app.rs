@@ -1207,6 +1207,7 @@ fn PenPad(props: &PenPadProps) -> Html {
             class={classes!("pad", props.disabled.then_some("pad-off"))}
             width={props.width.to_string()}
             height={props.height.to_string()}
+            style={format!("height:{}px", props.height)}
             onpointerdown={on_pointer_down}
             onpointermove={on_pointer_move}
             onpointerup={on_pointer_up.clone()}
@@ -1247,6 +1248,24 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
     let signature_canvas = use_node_ref();
     let initials_canvas = use_node_ref();
     let clinician_canvas = use_node_ref();
+
+    // The pads are drawn at the shape of the printed line, so what the clinician signs is what
+    // prints — no stretching.
+    let pad_height = |width: f32, height: f32| -> u32 {
+        let ratio = if width > 1.0 { height / width } else { 0.2 };
+        (520.0 * ratio.clamp(0.06, 0.6)) as u32
+    };
+    let patient_pad_height = props
+        .form
+        .signature
+        .as_ref()
+        .map_or(110, |box_| pad_height(box_.width, box_.height));
+    let clinician_pad_height = props
+        .form
+        .signatures
+        .iter()
+        .find(|entry| entry.key == "clinician")
+        .map_or(110, |entry| pad_height(entry.area.width, entry.area.height));
     // Per page session: the clinician accepts responsibility once, then the mode may be used.
     let accepted = use_state(|| false);
     let asking = use_state(|| false);
@@ -1348,7 +1367,7 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
                         <PenPad
                             canvas_ref={signature_canvas.clone()}
                             width={520}
-                            height={110}
+                            height={patient_pad_height}
                             disabled={!props.can_sign}
                             strokes={props.signature.clone()}
                             on_change={{
@@ -1427,7 +1446,7 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
                             <PenPad
                                 canvas_ref={clinician_canvas.clone()}
                                 width={520}
-                                height={110}
+                                height={clinician_pad_height}
                                 disabled={!props.can_sign}
                                 strokes={props.clinician_signature.clone()}
                                 on_change={{
@@ -1455,7 +1474,8 @@ fn DetailsBlock(props: &DetailsBlockProps) -> Html {
                                 {"Clear my signature"}
                             </button>
                             <p class="hint">
-                                {"Goes in the \"Signature\" line of the health professional statement."}
+                                {"Goes in the \"Signature\" line of the health professional statement.
+                                  The pad is the shape of that line, so what you draw is what prints."}
                             </p>
                         </div>
                     }

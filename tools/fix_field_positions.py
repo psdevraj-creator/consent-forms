@@ -45,6 +45,27 @@ def label_right(page, field: dict, needles: tuple[str, ...]) -> float | None:
     return max(word["x1"] for word in hits)
 
 
+def clamp_signature(page, signature: dict) -> bool:
+    """Keep the signature from running over a "Date:" printed on the same line."""
+    height = page.height
+    words = page.extract_words()
+    labels = [
+        word
+        for word in words
+        if word["text"].lower().strip() in {"date:", "date"}
+        and abs((height - word["top"]) - signature["y"]) < 12.0
+        and word["x0"] > signature["x"] + 40.0
+    ]
+    if not labels:
+        return False
+    limit = min(word["x0"] for word in labels) - 8.0
+    width = limit - signature["x"]
+    if width <= 20.0 or width >= signature["width"]:
+        return False
+    signature["width"] = round(width, 2)
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true")
@@ -52,6 +73,7 @@ def main() -> int:
     args = parser.parse_args()
 
     moved: list[tuple[str, str, float, float]] = []
+    clamped: list[tuple[str, float]] = []
     for path in sorted(FORMS.glob("*.json")):
         if path.stem.startswith("rt-"):
             continue
@@ -59,6 +81,12 @@ def main() -> int:
         fields = bundle.get("fields", {})
         changed = False
         with pdfplumber.open(FORMS / f"{path.stem}.pdf") as pdf:
+            signature = bundle.get("signature")
+            if signature:
+                page = pdf.pages[signature["page"] - 1]
+                if clamp_signature(page, signature):
+                    clamped.append((path.stem, signature["width"]))
+                    changed = True
             for key, needles in LABELS.items():
                 field = fields.get(key)
                 if not field:
@@ -78,6 +106,9 @@ def main() -> int:
     print("fields off their label:", len(moved))
     for row in moved[:15]:
         print("   {:<46} {:<14} x {:.0f} -> {:.0f}".format(*row))
+    print("signatures clamped before a date:", len(clamped))
+    for row in clamped[:10]:
+        print("   {:<46} width -> {:.0f}".format(*row))
     if args.apply:
         print("applied")
     return 0
