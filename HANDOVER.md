@@ -90,7 +90,15 @@ box by box.
 3. **The Store package**: `store/` folder with the MSIX shell, icons, listing text, privacy
    policy; the IT page and intranet zip already exist in `site/it/`.
 
-**Done so far: 114 of 520**, recorded in `docs/sact-details-verified.txt`.
+**Open defects found by the sweep (do not mark these forms good until fixed)**
+
+- `gynaecological-gemcitabine-8498ba` — an older CRUK template ("HOSPITAL NAME/STAMP",
+  "RESPONSIBLE HEALTH PROFESSIONAL", MALE/FEMALE boxes): the consent **date prints over the
+  "Date:" label** beside the signature. The date field for this template needs its own position.
+- The other older-template forms in the same family should be checked for the same fault when
+  their turn comes.
+
+**Done so far: 178 of 520**, recorded in `docs/sact-details-verified.txt`.
 
 Two findings from the sweep so far, both benign: thirteen forms print no consultant line in the
 patient block (the only "Consultant:" on them is the footer), so the app correctly offers none;
