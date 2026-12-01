@@ -46,6 +46,40 @@ def initials_box(page: pdfplumber.page.Page) -> dict | None:
     }
 
 
+def signature_box(page: pdfplumber.page.Page) -> dict | None:
+    """The patient signature band on the statement page.
+
+    The form prints a pink "Signature:" label sitting on top of a wide white band; the band itself
+    is the writing area, so the box starts to the right of the label rather than beside it.
+    """
+    labels = [
+        rect for rect in page.rects
+        if rect.get("fill")
+        and 50.0 <= rect["x1"] - rect["x0"] <= 90.0
+        and 26.0 <= rect["bottom"] - rect["top"] <= 42.0
+        and rect["x0"] < 75.0
+    ]
+    for label in labels:
+        bands = [
+            rect for rect in page.rects
+            if rect["x1"] - rect["x0"] > 140.0
+            and abs(rect["top"] - label["top"]) < 4.0
+            and abs(rect["bottom"] - label["bottom"]) < 4.0
+            and rect["x0"] <= label["x1"]
+        ]
+        if not bands:
+            continue
+        band = max(bands, key=lambda rect: rect["x1"] - rect["x0"])
+        x0 = label["x1"] + 4.0
+        return {
+            "x": round(x0, 2),
+            "y": round(page.height - band["bottom"] + 3.0, 2),
+            "width": round(band["x1"] - 4.0 - x0, 2),
+            "height": round(band["bottom"] - band["top"] - 6.0, 2),
+        }
+    return None
+
+
 def main() -> None:
     index = json.loads((RT / "index.json").read_text(encoding="utf-8"))
     problems = 0

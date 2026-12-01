@@ -1,13 +1,145 @@
 //! Application state and the actions that change it.
 //!
-//! The state deliberately holds **no patient details and no signature**. Name, date of
-//! birth, NHS number, consultant and signature are completed by hand on the printed form,
-//! so the app never handles identifiable data at all.
+//! By default the state holds **no patient details and no signature**: name, date of birth,
+//! NHS number, consultant and signature are completed by hand on the printed form, so the app
+//! never handles identifiable data at all.
+//!
+//! A clinician who chooses to can switch on the details mode. When they do, what they type and
+//! draw lives in this struct, in memory only, and is wiped on purge, on switching form and on
+//! closing the page. Nothing is written to storage of any kind.
 
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
+use zeroize::Zeroize;
+
 use crate::data::TherapyType;
+
+/// One of the patient-detail lines printed on the form.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Detail {
+    Name,
+    DateOfBirth,
+    Identifier,
+    Hospital,
+    Consultant,
+    Requirements,
+}
+
+impl Detail {
+    /// The key the bundle uses for this line, which is also the order they are shown in.
+    #[must_use]
+    pub fn all() -> [Detail; 6] {
+        [
+            Detail::Name,
+            Detail::DateOfBirth,
+            Detail::Identifier,
+            Detail::Hospital,
+            Detail::Consultant,
+            Detail::Requirements,
+        ]
+    }
+
+    /// The printed label on the RCR form, reused as the on-screen label.
+    #[must_use]
+    pub fn label(self) -> &'static str {
+        match self {
+            Detail::Name => "Patient name",
+            Detail::DateOfBirth => "Date of birth",
+            Detail::Identifier => "Patient unique identifier",
+            Detail::Hospital => "Name of hospital",
+            Detail::Consultant => "Responsible consultant or therapeutic radiographer",
+            Detail::Requirements => "Special requirements (transport, interpreter, assistance)",
+        }
+    }
+
+    /// The bundle's field key.
+    #[must_use]
+    pub fn key(self) -> &'static str {
+        match self {
+            Detail::Name => "name",
+            Detail::DateOfBirth => "dob",
+            Detail::Identifier => "identifier",
+            Detail::Hospital => "hospital",
+            Detail::Consultant => "consultant",
+            Detail::Requirements => "requirements",
+        }
+    }
+}
+
+/// Patient details typed on this device. Held in memory, then zeroed.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Details {
+    pub name: String,
+    pub dob: String,
+    pub identifier: String,
+    pub hospital: String,
+    pub consultant: String,
+    pub requirements: String,
+}
+
+impl Details {
+    #[must_use]
+    pub fn get(&self, detail: Detail) -> &str {
+        match detail {
+            Detail::Name => &self.name,
+            Detail::DateOfBirth => &self.dob,
+            Detail::Identifier => &self.identifier,
+            Detail::Hospital => &self.hospital,
+            Detail::Consultant => &self.consultant,
+            Detail::Requirements => &self.requirements,
+        }
+    }
+
+    pub fn set(&mut self, detail: Detail, value: String) {
+        match detail {
+            Detail::Name => self.name = value,
+            Detail::DateOfBirth => self.dob = value,
+            Detail::Identifier => self.identifier = value,
+            Detail::Hospital => self.hospital = value,
+            Detail::Consultant => self.consultant = value,
+            Detail::Requirements => self.requirements = value,
+        }
+    }
+
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        Detail::all()
+            .iter()
+            .all(|detail| self.get(*detail).trim().is_empty())
+    }
+}
+
+impl Drop for Details {
+    fn drop(&mut self) {
+        for detail in Detail::all() {
+            match detail {
+                Detail::Name => self.name.zeroize(),
+                Detail::DateOfBirth => self.dob.zeroize(),
+                Detail::Identifier => self.identifier.zeroize(),
+                Detail::Hospital => self.hospital.zeroize(),
+                Detail::Consultant => self.consultant.zeroize(),
+                Detail::Requirements => self.requirements.zeroize(),
+            }
+        }
+    }
+}
+
+/// A pen stroke captured on the pad, normalised so the box can scale it: x and y both run
+/// 0.0 to 1.0, y downwards from the top of the pad.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Stroke {
+    pub points: Vec<(f32, f32)>,
+}
+
+impl Drop for Stroke {
+    fn drop(&mut self) {
+        for point in &mut self.points {
+            point.0.zeroize();
+            point.1.zeroize();
+        }
+    }
+}
 
 /// Everything the screen needs to know.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -22,6 +154,11 @@ pub struct AppState {
     pub declared: BTreeSet<usize>,
     /// Anything else discussed, recorded once per form.
     pub other_notes: String,
+    /// Off by default. When off, nothing identifiable is ever held.
+    pub details_on: bool,
+    pub details: Details,
+    pub signature: Vec<Stroke>,
+    pub initials: Vec<Stroke>,
 }
 
 /// Every way the state can change.
@@ -37,6 +174,11 @@ pub enum Action {
     SetAllReviewed { total: usize, ticked: bool },
     ToggleDeclaration(usize),
     SetOtherNotes(String),
+    /// Switch the patient-details mode on or off. Switching it off erases what was typed.
+    SetDetailsOn(bool),
+    SetDetail(Detail, String),
+    SetSignature(Vec<Stroke>),
+    SetInitials(Vec<Stroke>),
     Purge,
 }
 
@@ -51,6 +193,8 @@ pub fn reduce(state: &Rc<AppState>, action: Action) -> Rc<AppState> {
                 next.template_id = None;
                 next.reviewed.clear();
                 next.declared.clear();
+                next.signature.clear();
+                next.initials.clear();
             }
         }
         Action::ChooseSite(site) => {
@@ -59,6 +203,8 @@ pub fn reduce(state: &Rc<AppState>, action: Action) -> Rc<AppState> {
                 next.template_id = None;
                 next.reviewed.clear();
                 next.declared.clear();
+                next.signature.clear();
+                next.initials.clear();
             }
         }
         Action::ChooseRegimen(id) => {
@@ -66,6 +212,8 @@ pub fn reduce(state: &Rc<AppState>, action: Action) -> Rc<AppState> {
                 next.template_id = Some(id);
                 next.reviewed.clear();
                 next.declared.clear();
+                next.signature.clear();
+                next.initials.clear();
             }
         }
         Action::OpenForm { site, template_id } => {
@@ -73,6 +221,8 @@ pub fn reduce(state: &Rc<AppState>, action: Action) -> Rc<AppState> {
             next.template_id = Some(template_id);
             next.reviewed.clear();
             next.declared.clear();
+            next.signature.clear();
+            next.initials.clear();
         }
         Action::ToggleSideEffect(index) => {
             if !next.reviewed.remove(&index) {
@@ -92,6 +242,18 @@ pub fn reduce(state: &Rc<AppState>, action: Action) -> Rc<AppState> {
             }
         }
         Action::SetOtherNotes(text) => next.other_notes = text,
+        Action::SetDetailsOn(on) => {
+            next.details_on = on;
+            if !on {
+                // Turning the mode off must leave nothing behind.
+                next.details = Details::default();
+                next.signature.clear();
+                next.initials.clear();
+            }
+        }
+        Action::SetDetail(detail, value) => next.details.set(detail, value),
+        Action::SetSignature(strokes) => next.signature = strokes,
+        Action::SetInitials(strokes) => next.initials = strokes,
         Action::Purge => return Rc::new(AppState::default()),
     }
     Rc::new(next)

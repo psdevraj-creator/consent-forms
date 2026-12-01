@@ -1508,5 +1508,144 @@ body {
   font-size: 14.5px;
 }
 
+/* ---- Patient details and signature (opt-in) ---- */
+
+.details-panel .panel-head {
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+}
+
+.switch input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.warning {
+  margin: 12px 0 16px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 3px solid #f59e0b;
+  border-radius: 4px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 22px;
+}
+
+.detail-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.detail-field > span {
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-weight: 550;
+}
+
+.pads {
+  display: flex;
+  gap: 26px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.pad-block {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+}
+
+.pad-title {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-weight: 550;
+}
+
+.pad {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-bottom: 2px solid var(--text3);
+  border-radius: 4px;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.pad-block-small .pad {
+  max-width: 150px;
+}
+
+.pad-block-small {
+  max-width: 210px;
+}
+
+.pad-off {
+  background: var(--sunken);
+  cursor: not-allowed;
+}
+
+.link-button {
+  justify-self: start;
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.signature-note {
+  margin-top: 18px;
+  max-width: 70ch;
+}
+
+.intro-privacy-option {
+  margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .details-panel {
+    display: none;
+  }
+}
+
 
 

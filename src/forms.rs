@@ -95,6 +95,16 @@ pub struct FormData {
     pub statements: Vec<Statement>,
     #[serde(default)]
     pub signature: Option<Rect>,
+    /// The "Patient initials" writing box on each page that prints one.
+    #[serde(default)]
+    pub initials: Vec<Rect>,
+    /// Where the completion line can print without crossing the form's own printing.
+    #[serde(default)]
+    pub stamp: Option<FieldPos>,
+    /// True only when this form's patient-detail positions have been looked at on a rendered
+    /// page. The app refuses to type details into a form that has not been proven.
+    #[serde(default)]
+    pub details_verified: bool,
     #[serde(default)]
     pub free_text: Option<Rect>,
 }
@@ -104,6 +114,12 @@ impl FormData {
     #[must_use]
     pub fn side_effect_count(&self) -> usize {
         self.groups.iter().map(|group| group.items.len()).sum()
+    }
+
+    /// True when the app has a signature band and at least one patient-detail line.
+    #[must_use]
+    pub fn can_take_details(&self) -> bool {
+        self.details_verified && self.signature.is_some() && !self.fields.is_empty()
     }
 
     /// True when the form has an area for free text.

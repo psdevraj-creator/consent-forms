@@ -3,17 +3,29 @@
 //! The form's PDF and its coordinate file are fetched at runtime, so nothing is compiled in
 //! and the library can hold every CRUK regimen.
 //!
-//! Only ticks and free text are written. Patient details and the signature are left blank
-//! on purpose, to be completed by hand on the printed form.
+//! By default only ticks and free text are written, and patient details are left blank on
+//! purpose. When the clinician switches the details mode on, the typed details, the signature
+//! and the initials are written into the form's own printed lines and boxes, and a dated code
+//! is printed on the statement page.
 
 use std::collections::BTreeMap;
 
 use lopdf::content::{Content, Operation};
 use lopdf::{dictionary, Dictionary, Document, Object, ObjectId, StringFormat};
+use sha2::{Digest, Sha256};
 
-use crate::forms::FormData;
-use crate::model::AppState;
-use crate::pdf::{encode_win_ansi, wrap};
+use crate::forms::{FormData, Rect};
+use crate::model::{AppState, Detail};
+use crate::pdf::{encode_win_ansi, text_width, wrap};
+
+/// Where the completion code is printed on the statement page, in points from the bottom left.
+///
+/// The band from y=43 to y=52 is clear on every RCR form — checked against each form's own text,
+/// rules and panels — so the stamp never lands on the form's printing. `rt-hn-lower` prints a
+/// rule at y=36.6, which the descenders clear.
+const STAMP_X: f32 = 40.0;
+const STAMP_Y: f32 = 46.0;
+const STAMP_SIZE: f32 = 6.5;
 
 enum Mark {
     Text {
@@ -27,14 +39,32 @@ enum Mark {
         y: f32,
         in_box: bool,
     },
+    /// A pen stroke already mapped into the page's own coordinates.
+    Pen {
+        points: Vec<(f32, f32)>,
+    },
 }
 
-/// Fill the form: ticks and free text only.
+/// Fill the form: ticks and free text, plus the details and signature when that mode is on.
 ///
 /// # Errors
 ///
 /// Returns a message when the PDF cannot be parsed or a tick points at a missing page.
 pub fn fill(original: &[u8], form: &FormData, state: &AppState) -> Result<Vec<u8>, String> {
+    fill_at(original, form, state, &clock::today())
+}
+
+/// Fill the form with the date of signing fixed, so the drawing can be tested without a browser.
+///
+/// # Errors
+///
+/// Returns a message when the PDF cannot be parsed or a tick points at a missing page.
+pub fn fill_at(
+    original: &[u8],
+    form: &FormData,
+    state: &AppState,
+    signed_on: &str,
+) -> Result<Vec<u8>, String> {
     let mut doc =
         Document::load_mem(original).map_err(|error| format!("cannot read form: {error}"))?;
     let pages = doc.get_pages();
@@ -60,6 +90,10 @@ pub fn fill(original: &[u8], form: &FormData, state: &AppState) -> Result<Vec<u8
             y: statement.y,
             in_box: true,
         });
+    }
+
+    if state.details_on {
+        add_details(&mut marks, form, state, signed_on);
     }
 
     if !state.other_notes.trim().is_empty() {
@@ -110,6 +144,188 @@ pub fn fill(original: &[u8], form: &FormData, state: &AppState) -> Result<Vec<u8
     doc.save_to(&mut out)
         .map_err(|error| format!("cannot serialise the form: {error}"))?;
     Ok(out)
+}
+
+/// The text to print on a given printed line, if the clinician filled the matching box.
+fn detail_text(key: &str, details: &crate::model::Details, signed_on: &str) -> Option<String> {
+    let value = match key {
+        "name" => details.name.clone(),
+        "name_print" => details.name.clone(),
+        "dob" => details.dob.clone(),
+        "date_of_birth" => details.dob.clone(),
+        "identifier" => details.identifier.clone(),
+        "nhs_number" => details.identifier.clone(),
+        "hospital" => details.hospital.clone(),
+        "consultant" => details.consultant.clone(),
+        "requirements" => details.requirements.clone(),
+        "consent_date" => signed_on.to_owned(),
+        _ => return None,
+    };
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(trimmed.to_owned())
+    }
+}
+
+/// Map a captured pen stroke into a printed box. The stroke is normalised 0..1 with y running
+/// downwards from the top of the pad; the PDF's y runs upwards from the bottom of the page.
+fn pen_points(box_: &Rect, stroke: &crate::model::Stroke) -> Vec<(f32, f32)> {
+    let inner_width = (box_.width - 8.0).max(1.0);
+    let inner_height = (box_.height - 6.0).max(1.0);
+    stroke
+        .points
+        .iter()
+        .map(|(x, y)| {
+            (
+                box_.x + 4.0 + x.clamp(0.0, 1.0) * inner_width,
+                box_.y + 3.0 + (1.0 - y.clamp(0.0, 1.0)) * inner_height,
+            )
+        })
+        .collect()
+}
+
+/// A short code that stands for exactly what was ticked, typed and drawn.
+///
+/// It is a fingerprint of the answers, not of the finished file: the stamp would change the file
+/// after hashing it. Printing the code lets two copies be matched to each other and to the
+/// session that produced them.
+#[must_use]
+pub fn answer_code(form: &FormData, state: &AppState) -> String {
+    let mut canonical = String::new();
+    canonical.push_str(&form.id);
+    canonical.push('\n');
+    for index in &state.reviewed {
+        canonical.push_str(&format!("s{index},"));
+    }
+    for index in &state.declared {
+        canonical.push_str(&format!("d{index},"));
+    }
+    canonical.push_str(&state.other_notes);
+    canonical.push('\n');
+    for detail in Detail::all() {
+        canonical.push_str(detail.key());
+        canonical.push('=');
+        canonical.push_str(state.details.get(detail).trim());
+        canonical.push('\n');
+    }
+    for (label, strokes) in [("sig", &state.signature), ("ini", &state.initials)] {
+        canonical.push_str(label);
+        canonical.push(':');
+        for stroke in strokes.iter() {
+            canonical.push('[');
+            for (x, y) in &stroke.points {
+                canonical.push_str(&format!("{x:.3},{y:.3};"));
+            }
+            canonical.push(']');
+        }
+        canonical.push('\n');
+    }
+    let digest = Sha256::digest(canonical.as_bytes());
+    digest
+        .iter()
+        .take(6)
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+/// Draw the typed details, the signature, the initials and the completion stamp.
+fn add_details(
+    marks: &mut BTreeMap<u32, Vec<Mark>>,
+    form: &FormData,
+    state: &AppState,
+    signed_on: &str,
+) {
+    for (key, field) in &form.fields {
+        let Some(text) = detail_text(key, &state.details, signed_on) else {
+            continue;
+        };
+        let mut size = if field.size > 0.0 { field.size } else { 9.5 };
+        if field.max_width > 0.0 {
+            while text_width(&text, size) > field.max_width && size > 5.0 {
+                size -= 0.25;
+            }
+        }
+        marks.entry(field.page).or_default().push(Mark::Text {
+            x: field.x + 1.5,
+            y: field.y,
+            size,
+            text,
+        });
+    }
+
+    if let Some(band) = form.signature.as_ref() {
+        for stroke in &state.signature {
+            let points = pen_points(band, stroke);
+            if points.len() > 1 {
+                marks
+                    .entry(band.page)
+                    .or_default()
+                    .push(Mark::Pen { points });
+            }
+        }
+    }
+
+    let stamp = form
+        .stamp
+        .as_ref()
+        .map_or((1, STAMP_X, STAMP_Y, STAMP_SIZE), |position| {
+            (position.page, position.x, position.y, position.size)
+        });
+    marks.entry(stamp.0).or_default().push(Mark::Text {
+        x: stamp.1,
+        y: stamp.2,
+        size: if stamp.3 > 0.0 { stamp.3 } else { STAMP_SIZE },
+        text: stamp_text(form, state, signed_on),
+    });
+
+    if !state.initials.is_empty() {
+        for box_ in &form.initials {
+            for stroke in &state.initials {
+                let points = pen_points(box_, stroke);
+                if points.len() > 1 {
+                    marks
+                        .entry(box_.page)
+                        .or_default()
+                        .push(Mark::Pen { points });
+                }
+            }
+        }
+    }
+}
+
+/// The line printed under the signature: when, which build, and the answer code.
+fn stamp_text(form: &FormData, state: &AppState, signed_on: &str) -> String {
+    format!(
+        "Completed on this device {signed_on} · code {} · build {}",
+        answer_code(form, state),
+        crate::BUILD
+    )
+}
+
+pub mod clock {
+    /// Today's date and time, in the browser's own timezone.
+    #[cfg(target_arch = "wasm32")]
+    #[must_use]
+    pub fn today() -> String {
+        let date = js_sys::Date::new_0();
+        format!(
+            "{:02}/{:02}/{} {:02}:{:02}",
+            date.get_date(),
+            date.get_month() + 1,
+            date.get_full_year(),
+            date.get_hours(),
+            date.get_minutes()
+        )
+    }
+
+    /// Outside the browser there is no clock; tests pass their own date in.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[must_use]
+    pub fn today() -> String {
+        "01/01/2000 00:00".to_owned()
+    }
 }
 
 /// Duplicate every page, stamping the second set with a patient-copy box.
@@ -204,27 +420,35 @@ fn media_dimension(page_dict: &Dictionary, index: usize, fallback: f32) -> f32 {
         .unwrap_or(fallback)
 }
 
-/// An outlined box across the top of the page reading PATIENT COPY.
+/// An outlined vertical stamp down the left edge reading PATIENT COPY.
+///
+/// It is vertical because the form has no usable top margin: on the statement pages the printed
+/// "Patient unique identifier" line reaches y=819 of 842, so a horizontal banner crossed it. The
+/// left margin below x=34 is empty on every page of every form.
 ///
 /// Outline only: a filled band would use a lot of toner on every patient copy.
-fn banner_stream(width: f32, height: f32) -> lopdf::Stream {
-    let box_height = 20.0;
-    let box_bottom = height - box_height - 10.0;
+fn banner_stream(_width: f32, height: f32) -> lopdf::Stream {
+    let box_left = 8.0;
+    let box_width = 16.0;
     let label = "PATIENT COPY - FOR YOUR REFERENCE";
-    let size = 11.0;
-    let text_width: f32 = label
+    let size = 8.5;
+    let text_length: f32 = label
         .chars()
         .map(|character| crate::pdf::text_width(&character.to_string(), size))
         .sum();
-    let x = ((width - text_width) / 2.0).max(16.0);
+    let box_height = (text_length + 24.0).min(height - 160.0);
+    let box_bottom = (height - box_height) / 2.0;
+    // Rotated a quarter turn anticlockwise: the baseline runs up the page and the glyph bodies
+    // sit to its left, so the baseline sits near the right edge of the box.
+    let baseline_x = box_left + box_width - 3.0;
+    let baseline_y = box_bottom + (box_height - text_length) / 2.0;
 
     let mut content = Vec::new();
     content.extend_from_slice(
         format!(
-            "q\n0 g\n0.8 w\n16 {box_bottom:.2} {box_width:.2} {box_height:.2} re S\nQ\n\
-             q\n0 g\nBT\n/Fapp {size:.2} Tf\n1 0 0 1 {x:.2} {:.2} Tm\n({label}) Tj\nET\nQ\n",
-            box_bottom + 6.0,
-            box_width = width - 32.0,
+            "q\n0 g\n0.8 w\n{box_left:.2} {box_bottom:.2} {box_width:.2} {box_height:.2} re S\nQ\n\
+             q\n0 g\nBT\n/Fapp {size:.2} Tf\n0 1 -1 0 {baseline_x:.2} {baseline_y:.2} Tm\n\
+             ({label}) Tj\nET\nQ\n",
         )
         .as_bytes(),
     );
@@ -354,6 +578,25 @@ fn operations_for(marks: &[Mark], open_states: usize) -> Vec<Operation> {
                 ));
                 operations.push(Operation::new("ET", vec![]));
             }
+            Mark::Pen { points } => {
+                operations.push(Operation::new("w", vec![Object::Real(1.1)]));
+                operations.push(Operation::new("J", vec![Object::Integer(1)]));
+                operations.push(Operation::new("j", vec![Object::Integer(1)]));
+                let mut it = points.iter();
+                if let Some((x, y)) = it.next() {
+                    operations.push(Operation::new(
+                        "m",
+                        vec![Object::Real(*x), Object::Real(*y)],
+                    ));
+                    for (x, y) in it {
+                        operations.push(Operation::new(
+                            "l",
+                            vec![Object::Real(*x), Object::Real(*y)],
+                        ));
+                    }
+                    operations.push(Operation::new("S", vec![]));
+                }
+            }
             Mark::Tick { x, y, in_box } => {
                 if *in_box {
                     operations.push(Operation::new("w", vec![Object::Real(1.1)]));
@@ -438,8 +681,7 @@ mod tests {
     }
 
     #[test]
-    fn blank_form_is_the_printed_form_untouched() {
-        let Some((form_pdf, data)) = sample() else {
+    fn blank_form_is_the_printed_form_untouched() {        let Some((form_pdf, data)) = sample() else {
             eprintln!("sample form not imported yet - skipping");
             return;
         };
@@ -610,6 +852,178 @@ mod tests {
                 .matches("PATIENT COPY")
                 .count() as u32
                 >= pages
+        );
+    }
+
+    /// The radiotherapy sample, used for the signed path because its patient block and
+    /// initials boxes are the ones this build was proven against.
+    fn rt_sample() -> Option<(Vec<u8>, FormData)> {
+        let pdf = std::fs::read("forms/rt-anal.pdf").ok()?;
+        let json = std::fs::read_to_string("forms/rt-anal.json").ok()?;
+        let data: FormData = serde_json::from_str(&json).ok()?;
+        Some((pdf, data))
+    }
+
+    fn signed_state() -> AppState {
+        let mut state = AppState::default();
+        state.reviewed = (0..3).collect();
+        state.details_on = true;
+        state.details.name = "Mrs Example Patient".to_owned();
+        state.details.dob = "01/01/1970".to_owned();
+        state.details.identifier = "123 456 7890".to_owned();
+        state.details.hospital = "St Elsewhere's Hospital".to_owned();
+        state.details.consultant = "Dr A Consultant".to_owned();
+        state.details.requirements = "Interpreter - Polish".to_owned();
+        state.signature = vec![crate::model::Stroke {
+            points: vec![(0.1, 0.6), (0.4, 0.3), (0.7, 0.7), (0.95, 0.4)],
+        }];
+        state.initials = vec![crate::model::Stroke {
+            points: vec![(0.2, 0.2), (0.5, 0.8), (0.8, 0.2)],
+        }];
+        state
+    }
+
+    const SIGNED_ON: &str = "01/12/2026 09:30";
+
+    #[test]
+    fn details_are_written_onto_the_printed_lines() {
+        let Some((form_pdf, data)) = rt_sample() else {
+            eprintln!("radiotherapy sample not imported yet - skipping");
+            return;
+        };
+        let signed = fill_at(&form_pdf, &data, &signed_state(), SIGNED_ON).expect("signed fill");
+        let doc = Document::load_mem(&signed).expect("parse");
+        let first = doc.extract_text(&[1]).unwrap_or_default();
+        for value in [
+            "Mrs Example Patient",
+            "01/01/1970",
+            "123 456 7890",
+            "St Elsewhere's Hospital",
+            "Dr A Consultant",
+            "Interpreter - Polish",
+        ] {
+            assert!(first.contains(value), "page 1 is missing {value:?}");
+        }
+    }
+
+    #[test]
+    #[ignore = "dev tool: writes target/proofs/rt-anal-signed.pdf so the signed copy can be looked at"]
+    fn write_signed_proof() {
+        let Some((form_pdf, data)) = rt_sample() else {
+            eprintln!("radiotherapy sample not imported yet - skipping");
+            return;
+        };
+        let out_dir = std::path::Path::new("target/signed");
+        std::fs::create_dir_all(out_dir).expect("create signed dir");
+        let state = signed_state();
+        let filled = fill_at(&form_pdf, &data, &state, SIGNED_ON).expect("signed fill");
+        let two = with_patient_copy(&filled).expect("patient copy");
+        std::fs::write(out_dir.join("rt-anal-signed.pdf"), two).expect("write proof");
+        println!("signed two-copy proof written");
+    }
+
+    #[test]
+    #[ignore = "dev tool: writes target/signed/<id>.pdf for every radiotherapy form, to be looked at"]
+    fn write_signed_proofs() {
+        let out_dir = std::path::Path::new("target/signed");
+        std::fs::create_dir_all(out_dir).expect("create signed dir");
+        let mut written = 0usize;
+        for entry in std::fs::read_dir("forms").expect("read forms dir") {
+            let path = entry.expect("dir entry").path();
+            if path.extension().and_then(|value| value.to_str()) != Some("json") {
+                continue;
+            }
+            let id = path
+                .file_stem()
+                .map(|value| value.to_string_lossy().to_string())
+                .unwrap_or_default();
+            if !id.starts_with("rt-") {
+                continue;
+            }
+            let Ok(json) = std::fs::read_to_string(&path) else {
+                continue;
+            };
+            let Ok(data) = serde_json::from_str::<FormData>(&json) else {
+                continue;
+            };
+            let Ok(pdf) = std::fs::read(path.with_extension("pdf")) else {
+                continue;
+            };
+            if !data.can_take_details() {
+                continue;
+            }
+
+            let mut state = signed_state();
+            state.reviewed = (0..data.side_effect_count()).collect();
+            if let Ok(filled) = fill_at(&pdf, &data, &state, SIGNED_ON) {
+                if let Ok(two) = with_patient_copy(&filled) {
+                    std::fs::write(out_dir.join(format!("{id}.pdf")), two).expect("write proof");
+                    written += 1;
+                }
+            }
+        }
+        println!("signed proofs written: {written}");
+    }
+
+    #[test]
+    fn the_stamp_records_the_date_the_build_and_the_answer_code() {
+        let Some((form_pdf, data)) = rt_sample() else {
+            eprintln!("radiotherapy sample not imported yet - skipping");
+            return;
+        };
+        let state = signed_state();
+        let code = answer_code(&data, &state);
+        assert_eq!(code.len(), 12, "the code is twelve hex characters");
+        assert!(code.chars().all(|c| c.is_ascii_hexdigit()));
+
+        let signed = fill_at(&form_pdf, &data, &state, SIGNED_ON).expect("signed fill");
+        let doc = Document::load_mem(&signed).expect("parse");
+        let statement_page = data.signature.as_ref().expect("signature band").page;
+        let text = doc.extract_text(&[statement_page]).unwrap_or_default();
+        assert!(text.contains(SIGNED_ON), "the stamp must carry the date");
+        assert!(text.contains(&code), "the stamp must carry the answer code");
+        assert!(text.contains(crate::BUILD), "the stamp must carry the build");
+    }
+
+    #[test]
+    fn the_answer_code_follows_the_answers() {
+        let Some((_, data)) = rt_sample() else {
+            eprintln!("radiotherapy sample not imported yet - skipping");
+            return;
+        };
+        let base = signed_state();
+        let again = signed_state();
+        assert_eq!(
+            answer_code(&data, &base),
+            answer_code(&data, &again),
+            "the same answers must give the same code"
+        );
+
+        let mut changed = signed_state();
+        changed.details.name = "Mrs Another Patient".to_owned();
+        assert_ne!(answer_code(&data, &base), answer_code(&data, &changed));
+
+        let mut reticked = signed_state();
+        reticked.reviewed.insert(9);
+        assert_ne!(answer_code(&data, &base), answer_code(&data, &reticked));
+    }
+
+    #[test]
+    fn details_off_still_prints_the_form_untouched() {
+        let Some((form_pdf, data)) = rt_sample() else {
+            eprintln!("radiotherapy sample not imported yet - skipping");
+            return;
+        };
+        let mut state = signed_state();
+        state.details_on = false;
+        let filled = fill_at(&form_pdf, &data, &state, SIGNED_ON).expect("fill");
+        assert!(
+            !Document::load_mem(&filled)
+                .expect("parse")
+                .extract_text(&[1])
+                .unwrap_or_default()
+                .contains("Mrs Example Patient"),
+            "with the mode off nothing about the patient may be printed"
         );
     }
 }

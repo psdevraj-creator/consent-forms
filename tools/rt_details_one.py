@@ -16,7 +16,7 @@ import pdfplumber
 import pypdfium2 as pdfium
 from PIL import ImageDraw
 from rt_details import find_fields
-from rt_details_scan import initials_box
+from rt_details_scan import initials_box, signature_box
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RT = ROOT / "sources" / "rt"
@@ -55,6 +55,15 @@ def main() -> int:
                 draw.text((x0, y0 - 18), "initials", fill=(0, 130, 0))
             else:
                 draw.text((40, 40), "NO INITIALS BOX FOUND", fill=(200, 0, 0))
+
+            signature = signature_box(page)
+            if signature:
+                x0 = signature["x"] * SCALE
+                y1 = (page.height - signature["y"]) * SCALE
+                x1 = (signature["x"] + signature["width"]) * SCALE
+                y0 = y1 - signature["height"] * SCALE
+                draw.rectangle((x0, y0, x1, y1), outline=(210, 90, 0), width=2)
+                draw.text((x0, y0 - 18), "signature", fill=(190, 70, 0))
 
             target = OUT / f"{form_id}-p{number}.png"
             image.save(target)

@@ -1,13 +1,15 @@
 //! The single screen: choose the form, tick what was discussed, print both copies.
 //!
 //! The catalogue of regimens is compiled in; each form's wording, tick coordinates and PDF
-//! are fetched when it is selected. No patient details and no signature are collected — they
-//! are written by hand on the printed form.
+//! are fetched when it is selected. By default no patient details and no signature are
+//! collected — they are written by hand on the printed form. A clinician can switch the
+//! details mode on; what they then type and draw stays in this page's memory.
 
 use std::rc::Rc;
 
+use wasm_bindgen::JsCast;
 use wasm_bindgen_futures::spawn_local;
-use web_sys::{HtmlSelectElement, HtmlTextAreaElement};
+use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, HtmlInputElement, HtmlSelectElement, HtmlTextAreaElement};
 use yew::prelude::*;
 
 use crate::browser;
@@ -16,7 +18,7 @@ use crate::data::{Catalogue, TherapyType};
 use crate::document;
 use crate::forms::{FormData, Statement};
 use crate::loader::{self, Loaded};
-use crate::model::{reduce, Action, AppState};
+use crate::model::{reduce, Action, AppState, Detail, Details, Stroke};
 
 fn select_value(event: &Event) -> String {
     event
@@ -30,6 +32,75 @@ fn textarea_value(event: &InputEvent) -> String {
         .target_dyn_into::<HtmlTextAreaElement>()
         .map(|area| area.value())
         .unwrap_or_default()
+}
+
+fn input_value(event: &InputEvent) -> String {
+    event
+        .target_dyn_into::<HtmlInputElement>()
+        .map(|input| input.value())
+        .unwrap_or_default()
+}
+
+fn checked_value(event: &Event) -> bool {
+    event
+        .target_dyn_into::<HtmlInputElement>()
+        .map(|input| input.checked())
+        .unwrap_or(false)
+}
+
+/// Where a pointer event landed on the pad, as 0..1 across and down.
+fn pad_point(canvas: &HtmlCanvasElement, event: &PointerEvent) -> (f32, f32) {
+    let rect = canvas.get_bounding_client_rect();
+    let x = (f64::from(event.client_x()) - rect.left()) / rect.width().max(1.0);
+    let y = (f64::from(event.client_y()) - rect.top()) / rect.height().max(1.0);
+    (x.clamp(0.0, 1.0) as f32, y.clamp(0.0, 1.0) as f32)
+}
+
+/// Draw one segment of ink, converted from 0..1 into the canvas's own pixels.
+fn pad_draw(canvas: &HtmlCanvasElement, from: (f32, f32), to: (f32, f32)) {
+    let Some(context) = canvas
+        .get_context("2d")
+        .ok()
+        .flatten()
+        .and_then(|object| object.dyn_into::<CanvasRenderingContext2d>().ok())
+    else {
+        return;
+    };
+    let width = canvas.width() as f32;
+    let height = canvas.height() as f32;
+    context.set_line_width(2.2);
+    context.set_line_cap("round");
+    context.set_line_join("round");
+    context.set_stroke_style_str("#101828");
+    context.begin_path();
+    context.move_to(f64::from(from.0 * width), f64::from(from.1 * height));
+    context.line_to(f64::from(to.0 * width), f64::from(to.1 * height));
+    context.stroke();
+}
+
+fn pad_clear(canvas: &HtmlCanvasElement) {
+    let Some(context) = canvas
+        .get_context("2d")
+        .ok()
+        .flatten()
+        .and_then(|object| object.dyn_into::<CanvasRenderingContext2d>().ok())
+    else {
+        return;
+    };
+    context.clear_rect(0.0, 0.0, f64::from(canvas.width()), f64::from(canvas.height()));
+}
+
+/// Repaint the pad from the strokes the app actually holds, so "Clear" really clears.
+fn pad_redraw(canvas: &HtmlCanvasElement, strokes: &[Stroke]) {
+    pad_clear(canvas);
+    for stroke in strokes {
+        if stroke.points.len() == 1 {
+            pad_draw(canvas, stroke.points[0], stroke.points[0]);
+        }
+        for pair in stroke.points.windows(2) {
+            pad_draw(canvas, pair[0], pair[1]);
+        }
+    }
 }
 
 #[component]
@@ -185,6 +256,12 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                         "Two blank copies are ready: the file copy, then the patient copy. Print
                          from the PDF viewer and complete every box by hand."
                             .to_owned()
+                    } else if state.details_on && !(state.details.is_empty() && state.signature.is_empty()) {
+                        format!(
+                            "Two copies are ready with {ticks} ticked, the patient details and the
+                             signature written in. The file copy comes first, then the patient copy.
+                             Check both before they are filed."
+                        )
                     } else {
                         format!(
                             "Two copies are ready with {ticks} ticked: the file copy, then the
@@ -209,10 +286,14 @@ fn Workspace(props: &WorkspaceProps) -> Html {
             };
             match document::build(form, &state) {
                 Ok(bytes) => {
-                    let name = format!(
-                        "consent-{}.pdf",
-                        template_id.as_deref().unwrap_or("form")
-                    );
+                    let name = match (template_id.as_deref(), state.details_on) {
+                        (Some(id), true) => format!(
+                            "consent-{id}-{}.pdf",
+                            crate::overlay::answer_code(&form.data, &state)
+                        ),
+                        (Some(id), false) => format!("consent-{id}.pdf"),
+                        (None, _) => "consent-form.pdf".to_owned(),
+                    };
                     let saved = browser::save_pdf(&bytes, &name);
                     notice.set(Some(if saved {
                         format!("{name} saved to your downloads.")
@@ -290,6 +371,17 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                                 other_notes={state.other_notes.clone()}
                                 dispatch={dispatch.clone()}
                             />
+                            if form.data.can_take_details() {
+                                <DetailsBlock
+                                    form={form.data.clone()}
+                                    details_on={state.details_on}
+                                    details={state.details.clone()}
+                                    signature={state.signature.clone()}
+                                    initials={state.initials.clone()}
+                                    can_sign={!state.reviewed.is_empty()}
+                                    dispatch={dispatch.clone()}
+                                />
+                            }
                             <DeclarationsBlock
                                 statements={form.data.statements.clone()}
                                 declared={state.declared.clone()}
@@ -306,6 +398,7 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                                 on_download={on_download.clone()}
                                 enabled={true}
                                 blank={*blank}
+                                details_on={state.details_on}
                                 on_blank={{
                                     let blank = blank.clone();
                                     Callback::from(move |value: bool| blank.set(value))
@@ -323,6 +416,7 @@ fn Workspace(props: &WorkspaceProps) -> Html {
                                 on_download={on_download.clone()}
                                 enabled={false}
                                 blank={*blank}
+                                details_on={state.details_on}
                                 on_blank={{
                                     let blank = blank.clone();
                                     Callback::from(move |value: bool| blank.set(value))
@@ -391,10 +485,16 @@ fn Intro(props: &IntroProps) -> Html {
             </ol>
 
             <p class="intro-privacy">
-                <strong>{"No confidential details are collected."}</strong>
-                {" Name, date of birth, NHS number and signature are left blank on purpose and
-                  written by hand after printing. Nothing about the patient is typed into this
-                  app, and nothing is stored or sent anywhere."}
+                <strong>{"No confidential details are collected by default."}</strong>
+                {" The form is printed with your ticks and nothing else: name, date of birth,
+                  NHS number and signature stay blank and are written by hand after printing."}
+            </p>
+
+            <p class="intro-privacy intro-privacy-option">
+                <strong>{"You can choose to type the details and sign on this device."}</strong>
+                {" With a form open, switch on “Complete on this device”. What you type and draw
+                  is held in this page's memory only — never stored, never sent. It is written
+                  into the PDF you print, and the signature carries a code for those answers."}
             </p>
 
             <button type="button" class="btn btn-primary btn-large" onclick={props.on_start.clone()}>
@@ -835,6 +935,271 @@ fn DeclarationRow(props: &DeclarationRowProps) -> Html {
 }
 
 #[derive(Properties, PartialEq)]
+struct PenPadProps {
+    canvas_ref: NodeRef,
+    width: u32,
+    height: u32,
+    disabled: bool,
+    strokes: Vec<Stroke>,
+    on_change: Callback<Vec<Stroke>>,
+    on_begin: Callback<()>,
+}
+
+/// A pen pad: ink is drawn where the pointer goes, and the strokes are handed over normalised.
+#[component]
+fn PenPad(props: &PenPadProps) -> Html {
+    // Both live in refs, not re-render state: a pointer move must see the stroke as it is *now*,
+    // not as it was when this render's callbacks were built.
+    let drawing = use_mut_ref(|| false);
+    let strokes = use_mut_ref(Vec::<Stroke>::new);
+    let disabled = props.disabled;
+
+    {
+        let canvas_ref = props.canvas_ref.clone();
+        let strokes = strokes.clone();
+        let committed = props.strokes.clone();
+        use_effect_with(committed.clone(), move |committed: &Vec<Stroke>| {
+            if let Some(canvas) = canvas_ref.cast::<HtmlCanvasElement>() {
+                pad_redraw(&canvas, committed);
+            }
+            *strokes.borrow_mut() = committed.clone();
+            || ()
+        });
+    }
+
+    let on_pointer_down = {
+        let canvas_ref = props.canvas_ref.clone();
+        let drawing = drawing.clone();
+        let strokes = strokes.clone();
+        let on_begin = props.on_begin.clone();
+        Callback::from(move |event: PointerEvent| {
+            if disabled {
+                return;
+            }
+            let Some(canvas) = canvas_ref.cast::<HtmlCanvasElement>() else {
+                return;
+            };
+            let point = pad_point(&canvas, &event);
+            pad_draw(&canvas, point, point);
+            strokes.borrow_mut().push(Stroke {
+                points: vec![point],
+            });
+            *drawing.borrow_mut() = true;
+            on_begin.emit(());
+        })
+    };
+
+    let on_pointer_move = {
+        let canvas_ref = props.canvas_ref.clone();
+        let drawing = drawing.clone();
+        let strokes = strokes.clone();
+        Callback::from(move |event: PointerEvent| {
+            if !*drawing.borrow() || disabled {
+                return;
+            }
+            let Some(canvas) = canvas_ref.cast::<HtmlCanvasElement>() else {
+                return;
+            };
+            let point = pad_point(&canvas, &event);
+            let mut held = strokes.borrow_mut();
+            if let Some(last) = held.last_mut() {
+                if let Some(previous) = last.points.last().copied() {
+                    pad_draw(&canvas, previous, point);
+                }
+                last.points.push(point);
+            }
+        })
+    };
+
+    let on_pointer_up = {
+        let drawing = drawing.clone();
+        let strokes = strokes.clone();
+        let on_change = props.on_change.clone();
+        Callback::from(move |_event: PointerEvent| {
+            if !*drawing.borrow() {
+                return;
+            }
+            *drawing.borrow_mut() = false;
+            let held = strokes.borrow().clone();
+            on_change.emit(held);
+        })
+    };
+
+    html! {
+        <canvas
+            ref={props.canvas_ref.clone()}
+            class={classes!("pad", props.disabled.then_some("pad-off"))}
+            width={props.width.to_string()}
+            height={props.height.to_string()}
+            onpointerdown={on_pointer_down}
+            onpointermove={on_pointer_move}
+            onpointerup={on_pointer_up.clone()}
+            onpointerleave={on_pointer_up}
+        />
+    }
+}
+
+#[derive(Properties, PartialEq)]
+struct DetailsBlockProps {
+    form: FormData,
+    details_on: bool,
+    details: Details,
+    signature: Vec<Stroke>,
+    initials: Vec<Stroke>,
+    can_sign: bool,
+    dispatch: Callback<Action>,
+}
+
+/// The opt-in panel: type the patient's details and sign on this device.
+#[component]
+fn DetailsBlock(props: &DetailsBlockProps) -> Html {
+    let signature_canvas = use_node_ref();
+    let initials_canvas = use_node_ref();
+
+    let on_toggle = {
+        let dispatch = props.dispatch.clone();
+        Callback::from(move |event: Event| {
+            dispatch.emit(Action::SetDetailsOn(checked_value(&event)));
+        })
+    };
+
+    html! {
+        <section class="panel details-panel">
+            <div class="panel-head">
+                <h2 class="panel-title">{"Patient details and signature"}</h2>
+                <label class="switch">
+                    <input type="checkbox" checked={props.details_on} onchange={on_toggle} />
+                    <span>{"Complete on this device"}</span>
+                </label>
+            </div>
+
+            if !props.details_on {
+                <p class="hint">
+                    {"Off, which is how this page normally runs: the form is printed with the
+                      side-effect ticks only, and every patient detail and the signature are
+                      written by hand. Nothing about the patient is held by this page."}
+                </p>
+            } else {
+                <p class="warning" role="note">
+                    {"Nothing is saved. If you close or reload this page the details and the
+                      signature are lost — print or download before you leave."}
+                </p>
+                <div class="detail-grid">
+                    {for Detail::all().iter().map(|detail| {
+                        let dispatch = props.dispatch.clone();
+                        let detail = *detail;
+                        let value = props.details.get(detail).to_owned();
+                        html! {
+                            <label class="detail-field">
+                                <span>{detail.label()}</span>
+                                <input
+                                    class="control"
+                                    type="text"
+                                    value={value}
+                                    autocomplete="off"
+                                    oninput={Callback::from(move |event: InputEvent| {
+                                        dispatch.emit(Action::SetDetail(detail, input_value(&event)));
+                                    })}
+                                />
+                            </label>
+                        }
+                    })}
+                </div>
+
+                <div class="pads">
+                    <div class="pad-block">
+                        <h3 class="pad-title">{"Patient signature"}</h3>
+                        <PenPad
+                            canvas_ref={signature_canvas.clone()}
+                            width={520}
+                            height={110}
+                            disabled={!props.can_sign}
+                            strokes={props.signature.clone()}
+                            on_change={{
+                                let dispatch = props.dispatch.clone();
+                                Callback::from(move |strokes: Vec<Stroke>| {
+                                    dispatch.emit(Action::SetSignature(strokes));
+                                })
+                            }}
+                            on_begin={Callback::from(|_: ()| ())}
+                        />
+                        <button
+                            type="button"
+                            class="link-button"
+                            onclick={{
+                                let dispatch = props.dispatch.clone();
+                                let canvas_ref = signature_canvas.clone();
+                                Callback::from(move |_: MouseEvent| {
+                                    if let Some(canvas) = canvas_ref.cast::<HtmlCanvasElement>() {
+                                        pad_clear(&canvas);
+                                    }
+                                    dispatch.emit(Action::SetSignature(Vec::new()));
+                                })
+                            }}
+                        >
+                            {"Clear signature"}
+                        </button>
+                        if !props.can_sign {
+                            <p class="hint">
+                                {"Tick at least one side effect first: the signature is a record of
+                                  that discussion, so it cannot come before it."}
+                            </p>
+                        }
+                    </div>
+
+                    <div class="pad-block pad-block-small">
+                        <h3 class="pad-title">{"Patient initials"}</h3>
+                        <PenPad
+                            canvas_ref={initials_canvas.clone()}
+                            width={150}
+                            height={70}
+                            disabled={!props.can_sign}
+                            strokes={props.initials.clone()}
+                            on_change={{
+                                let dispatch = props.dispatch.clone();
+                                Callback::from(move |strokes: Vec<Stroke>| {
+                                    dispatch.emit(Action::SetInitials(strokes));
+                                })
+                            }}
+                            on_begin={Callback::from(|_: ()| ())}
+                        />
+                        <button
+                            type="button"
+                            class="link-button"
+                            onclick={{
+                                let dispatch = props.dispatch.clone();
+                                let canvas_ref = initials_canvas.clone();
+                                Callback::from(move |_: MouseEvent| {
+                                    if let Some(canvas) = canvas_ref.cast::<HtmlCanvasElement>() {
+                                        pad_clear(&canvas);
+                                    }
+                                    dispatch.emit(Action::SetInitials(Vec::new()));
+                                })
+                            }}
+                        >
+                            {"Clear initials"}
+                        </button>
+                        <p class="hint">
+                            {"Printed in the \"Patient initials\" box on every page that has one."}
+                        </p>
+                    </div>
+                </div>
+
+                <p class="hint signature-note">
+                    {"This is a simple electronic signature: the date, this build and a code for
+                      these answers are printed under the signature. There is no trusted
+                      timestamp and no audit trail, because neither is possible without a server —
+                      and this page has none."}
+                    if !props.signature.is_empty() || !props.initials.is_empty() {
+                        {" The signature and initials you drew will be written into the form."}
+                    }
+                </p>
+            }
+        </section>
+    }
+}
+
+#[derive(Properties, PartialEq)]
 struct PrintBlockProps {
     summary: Option<crate::data::Summary>,
     side_effects_total: usize,
@@ -846,6 +1211,7 @@ struct PrintBlockProps {
     on_download: Callback<MouseEvent>,
     enabled: bool,
     blank: bool,
+    details_on: bool,
     on_blank: Callback<bool>,
 }
 
@@ -856,10 +1222,17 @@ fn PrintBlock(props: &PrintBlockProps) -> Html {
             <div class="panel-head">
                 <h2 class="panel-title">{"Print and complete"}</h2>
             </div>
-            <p class="hint">
-                {"Patient details and the signature are left blank on purpose — they are completed
-                  by hand on the printed copy."}
-            </p>
+            if props.details_on {
+                <p class="hint">
+                    {"The typed patient details and the signature are written into the form.
+                      Check the printed copy before it is filed."}
+                </p>
+            } else {
+                <p class="hint">
+                    {"Patient details and the signature are left blank on purpose — they are completed
+                      by hand on the printed copy."}
+                </p>
+            }
             if let Some(message) = &props.notice {
                 <p class="notice" role="status">{message.clone()}</p>
             }
