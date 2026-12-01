@@ -1,14 +1,66 @@
-# Handover — 26 Oct 2026, 01:30
+# Handover
+
+## Start here — current state (1 Dec 2026)
+
+Read this before anything else. The rest of the file is history and detail.
+
+**What is finished and shipped**
+
+- **520 CRUK SACT forms** and **26 RCR radiotherapy forms**, both verified: every tick sits on a
+  printed checkbox, every printed checkbox is ticked, the render proof passes for all 546, and
+  every form has been looked at page by page with all boxes ticked.
+- Licence, NOTICE and the "no patient data" privacy model are in place; the app is on GitHub at
+  `github.com/psdevraj-creator/consent-forms` (Apache-2.0, forms excluded and attributed).
+- Latest build is packaged in `site/`; the footer reads `build 2026-12-01`.
+
+**What is half-built: patient details and signatures** (`docs/plan-patient-details.md`)
+
+Only the *position finding* exists. Nothing is written into the PDF yet.
+
+| Tool | Does |
+|---|---|
+| `python tools/rt_details_one.py <form id>` | draws the six fields and the initials box on every page of **one** form, for looking at |
+| `python tools/rt_details.py <form id> --draw` | same, page 1 only |
+| `python tools/rt_details_scan.py` | initials box, all forms (scan only, not a visual check) |
+
+Verified so far — **7 of 26** forms, page 1, fields only:
+`rt-anal`, `rt-benign-skin-cancer`, `rt-bladder`, `rt-brachytherapy`, `rt-brain-tumours`,
+`rt-gynaecologic-ebrt`, `rt-gynaecologic-vaginal-vault`.
+Initials box verified: `rt-anal` (p2–4), `rt-benign-skin-cancer` (p2).
+
+**Next step, exactly:** continue with `rt-high-dose-rate-brachytherapy`, then `rt-hn-lower`,
+`rt-hn-upper`, `rt-low-dose-rate-brachytherapy`, `rt-lung-factioned`, `rt-lung-sabr`,
+`rt-lymphoma`, `rt-oesophageal`, `rt-palliative`, `rt-pancreatic`, `rt-prostate`, `rt-rectal`,
+`rt-sarcoma-cap`, `rt-sarcoma-extremity`, `rt-sarcoma-hn`, `rt-skin-cancer`,
+`rt-srssrt-brain-tumours`, `rt-srssrt-vestibular`, `rt-breast`, `rt-gynaecologic-ebrt` (initials),
+`rt-generic` (blank template). For each: run `rt_details_one.py`, **look at page 1**, then look at
+one page that prints an initials box.
+
+**Working rules for this project, non-negotiable**
+
+1. **One form at a time.** Look at the rendered page; do not verify by arithmetic alone.
+2. **Never** claim a form is correct from coordinates or counts. The three worst defects in this
+   project were invisible to the numbers and obvious to the eye.
+3. Re-import after any change to the extractors: `python tools/import_all.py --force` (SACT) or
+   `python tools/import_rt.py` (RT), then regenerate proofs and re-run the checks.
+4. Nothing is written into a PDF from a position that has not been looked at on that form.
+
+**After the 26 forms are signed off:** build the Rust side — `details` and `initials` in the
+bundle, text and signature drawing in `src/overlay.rs`, the on-screen pads, the hash stamp — then
+verify with the same visual discipline.
 
 ## What this is
 
-A single-page consent-form builder in Rust/Yew compiled to WebAssembly. The clinician
-picks a therapy (SACT or radiotherapy), a tumour site and a regimen; the side effects are
-loaded from the national consent form; they tick what was discussed, add free text, sign
-on a canvas, and the app **writes those answers into the official PDF** and opens it for
-printing or emailing.
+A single-page consent-form builder in Rust/Yew compiled to WebAssembly. The clinician picks a
+therapy (SACT or radiotherapy), a tumour site and a regimen; the side effects are loaded from the
+national consent form; they tick what was discussed, and the app **writes those ticks into the
+official PDF** and opens it for printing — two copies, the second stamped PATIENT COPY.
+
+Patient details and hand signatures are **not** typed into the app today: they are written by hand
+after printing. An opt-in mode to capture them on screen is planned, not built.
 
 Nothing leaves the browser: no backend, no API, no analytics, no storage.
+
 
 ## Run it
 
