@@ -164,7 +164,17 @@ def statement_fields(pdf) -> dict:
         def as_field(hit: dict, _page=page, _number=number) -> dict | None:
             rule = line_below(hit)
             if rule is None:
-                return None
+                # Some panels print a white box rather than a rule; write just below the label.
+                baseline = _page.height - hit["bottom"] - 11.0
+                if baseline < 25.0:
+                    return None
+                return {
+                    "page": _number,
+                    "x": round(hit["x0"] + 1.0, 2),
+                    "y": round(baseline, 2),
+                    "size": 9.5,
+                    "max_width": 110.0,
+                }
             return {
                 "page": _number,
                 "x": round(hit["x0"], 2),
@@ -191,8 +201,29 @@ def statement_fields(pdf) -> dict:
         names = label_at("name:")
 
         if signatures:
-            hp = max(signatures, key=lambda w: w["top"] * -1)
-            patient = min(signatures, key=lambda w: w["top"] * -1)
+            # Anchor on the "Statement of patient" heading: the health professional signs above
+            # it, the patient below it. Some forms print a second, unrelated signature band
+            # further down (brachytherapy's anaesthesia statement), which must not be taken as
+            # the patient's.
+            heading = None
+            for word in words:
+                if word["text"].lower() == "statement" and word["x0"] < 200.0:
+                    same_line = [
+                        w for w in words
+                        if abs(w["top"] - word["top"]) < 3.0 and w["x0"] > word["x0"]
+                    ]
+                    if any(w["text"].lower().startswith("patient") for w in same_line):
+                        heading = word
+                        break
+
+            if heading is not None:
+                above = [s for s in signatures if s["top"] < heading["top"] - 2.0]
+                below = [s for s in signatures if s["top"] > heading["top"] + 2.0]
+                hp = min(above, key=lambda s: s["top"]) if above else max(signatures, key=lambda s: s["top"])
+                patient = min(below, key=lambda s: s["top"]) if below else min(signatures, key=lambda s: s["top"])
+            else:
+                hp = min(signatures, key=lambda s: s["top"])
+                patient = max(signatures, key=lambda s: s["top"])
             if box := as_box(hp):
                 out.setdefault("clinician_signature", box)
             if box := as_box(patient):
@@ -233,19 +264,29 @@ def statement_fields(pdf) -> dict:
                     out.setdefault("patient_date", field)
 
         if right_signatures:
-            confirm_sig = min(right_signatures, key=lambda w: w["top"])
-            if box := as_box(confirm_sig, height=14.0):
-                out.setdefault("confirm_signature", box)
-            right_names = [n for n in names if n["x0"] >= 430.0]
-            if right_names:
-                closest = min(right_names, key=lambda n: abs(n["top"] - confirm_sig["top"]))
-                if field := as_field(closest):
-                    out.setdefault("confirm_name", field)
-            right_dates = [d for d in dates if d["x0"] >= 430.0]
-            if right_dates:
-                closest = min(right_dates, key=lambda d: abs(d["top"] - confirm_sig["top"]))
-                if field := as_field(closest):
-                    out.setdefault("confirm_date", field)
+            # The panel above the confirmation box is the interpreter's or witness's statement.
+            # It must stay blank unless someone actually signs it, so nothing is drawn there.
+            initials = [
+                w for w in words
+                if w["text"].lower() == "initials" and w["x0"] >= 430.0
+            ]
+            if initials:
+                marker = initials[0]
+                below = [
+                    d for d in dates
+                    if d["x0"] >= 430.0 and d["top"] > marker["top"]
+                ]
+                if below:
+                    closest = min(below, key=lambda d: d["top"])
+                    if field := as_field(closest):
+                        out.setdefault("confirm_date", field)
+            if "confirm_date" not in out:
+                # Fall back to the lowest "Date:" in the right-hand column.
+                right_dates = [d for d in dates if d["x0"] >= 430.0]
+                if right_dates:
+                    lowest = max(right_dates, key=lambda d: d["top"])
+                    if field := as_field(lowest):
+                        out.setdefault("confirm_date", field)
     return out
 
 

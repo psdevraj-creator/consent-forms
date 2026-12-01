@@ -142,8 +142,6 @@ def patient_block(source: pathlib.Path) -> dict:
     signatures = [
         {"key": "clinician", **signature_fields["clinician_signature"]},
     ] if "clinician_signature" in signature_fields else []
-    if "confirm_signature" in signature_fields:
-        signatures.append({"key": "confirm", **signature_fields["confirm_signature"]})
     return {
         "fields": fields,
         "initials": initials,
