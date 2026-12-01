@@ -473,25 +473,26 @@ fn media_dimension(page_dict: &Dictionary, index: usize, fallback: f32) -> f32 {
 ///
 /// Outline only: a filled band would use a lot of toner on every patient copy.
 fn banner_stream(_width: f32, height: f32) -> lopdf::Stream {
-    let box_left = 8.0;
-    let box_width = 16.0;
+    let box_left = 7.0;
+    let box_width = 27.0;
     let label = "PATIENT COPY - FOR YOUR REFERENCE";
-    let size = 8.5;
+    let size = 10.0;
     let text_length: f32 = label
         .chars()
         .map(|character| crate::pdf::text_width(&character.to_string(), size))
-        .sum();
-    let box_height = (text_length + 24.0).min(height - 160.0);
+        .sum::<f32>()
+        * 1.06; // this page's font is Helvetica-Bold, a shade wider than the metrics
+    let box_height = (text_length + 34.0).min(height - 140.0);
     let box_bottom = (height - box_height) / 2.0;
     // Rotated a quarter turn anticlockwise: the baseline runs up the page and the glyph bodies
     // sit to its left, so the baseline sits near the right edge of the box.
-    let baseline_x = box_left + box_width - 3.0;
+    let baseline_x = box_left + box_width - 9.5;
     let baseline_y = box_bottom + (box_height - text_length) / 2.0;
 
     let mut content = Vec::new();
     content.extend_from_slice(
         format!(
-            "q\n0 g\n0.8 w\n{box_left:.2} {box_bottom:.2} {box_width:.2} {box_height:.2} re S\nQ\n\
+            "q\n0 g\n1.1 w\n{box_left:.2} {box_bottom:.2} {box_width:.2} {box_height:.2} re S\nQ\n\
              q\n0 g\nBT\n/Fapp {size:.2} Tf\n0 1 -1 0 {baseline_x:.2} {baseline_y:.2} Tm\n\
              ({label}) Tj\nET\nQ\n",
         )
