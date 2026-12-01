@@ -29,3 +29,15 @@ breast-cmf
 breast-cyclophosphamide-methotrexate
 breast-docetaxel
 breast-docetaxel-02704c
+breast-docetaxel-84d6ec
+breast-docetaxel-capecitabine
+breast-docetaxel-d81581
+breast-doxorubicin
+breast-doxorubicin-29b5bc
+breast-doxorubicin-3c05a4
+breast-doxorubicin-592174
+breast-ec-carboplatin-paclitaxel
+breast-ec-docetaxel
+breast-ec-docetaxel-trastuzumab
+breast-ec-epirubicin-cyclophosphamide
+breast-ec-paclitaxel
