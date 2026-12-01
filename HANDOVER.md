@@ -92,13 +92,16 @@ box by box.
 
 **Open defects found by the sweep (do not mark these forms good until fixed)**
 
-- `gynaecological-gemcitabine-8498ba` — an older CRUK template ("HOSPITAL NAME/STAMP",
-  "RESPONSIBLE HEALTH PROFESSIONAL", MALE/FEMALE boxes): the consent **date prints over the
-  "Date:" label** beside the signature. The date field for this template needs its own position.
-- The other older-template forms in the same family should be checked for the same fault when
-  their turn comes.
+- ~~`gynaecological-gemcitabine-8498ba` date over its label~~ — fixed: the signature line is now
+  clamped so it stops before the printed date, and 59 forms of the same compact layout were
+  corrected at the same time.
+- **Older CRUK template family** ("HOSPITAL NAME/STAMP", "RESPONSIBLE HEALTH PROFESSIONAL",
+  MALE/FEMALE): the bundle carries no `hospital` or `consultant` line for these, so the Full
+  version leaves those two blank. The labels exist, so they can be added to the SACT field finder
+  (`responsible health professional` → consultant, `hospital name/stamp` → hospital), then those
+  forms re-imported and re-checked.
 
-**Done so far: 178 of 520**, recorded in `docs/sact-details-verified.txt`.
+**Done so far: 179 of 520**, recorded in `docs/sact-details-verified.txt`.
 
 Two findings from the sweep so far, both benign: thirteen forms print no consultant line in the
 patient block (the only "Consultant:" on them is the footer), so the app correctly offers none;
