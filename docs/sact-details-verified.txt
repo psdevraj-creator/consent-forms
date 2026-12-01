@@ -83,3 +83,9 @@ breast-pembrolizumab-paclitaxel-albumin-bound
 breast-pertuzumab-trastuzumab
 breast-ribociclib
 breast-sacituzumab-govitecan
+breast-talazoparib
+breast-tc-docetaxel-cyclophosphamide
+breast-tcarboh-docetaxel-carboplatin-trastuzumab
+breast-tcarboph-docetaxel-carboplatin-pertuzumab-trastuzumab
+breast-tph-docetaxel-pertuzumab-trastuzumab
+breast-trastuzumab
