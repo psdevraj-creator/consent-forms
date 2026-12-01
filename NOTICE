@@ -1,0 +1,26 @@
+Consent form builder
+Copyright 2026 Dr Dev Srinivasan
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The software is free to use, modify and redistribute under those terms. Copyright remains with
+Dr Dev Srinivasan; the Apache licence grants the rights set out in that licence and does not
+transfer ownership.
+
+--------------------------------------------------------------------------------
+THIRD-PARTY MATERIAL — NOT COVERED BY THIS LICENCE
+--------------------------------------------------------------------------------
+
+The consent forms themselves are not part of this work and are not licensed here.
+
+- Systemic anti-cancer therapy (SACT) consent forms are
+  © Cancer Research UK, published at cruk.org/sact_consent.
+- Radiotherapy consent forms are
+  © The Royal College of Radiologists, published at rcr.ac.uk.
+
+The importer downloads them from those publishers at run time. They are never redistributed in
+this repository, and they are not sublicensed by the Apache licence above. Anyone running this
+software must satisfy themselves that their use of the forms is permitted by the publisher.
+
+This project is not affiliated with, or endorsed by, Cancer Research UK or the Royal College of
+Radiologists.

@@ -1456,6 +1456,10 @@ body {
   color: var(--text4);
 }
 
+.build-note-sub {
+  margin: 2px 0 8px;
+}
+
 /* Keyword search */
 .search-results {
   list-style: none;

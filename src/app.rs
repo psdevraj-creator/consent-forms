@@ -337,7 +337,12 @@ fn Workspace(props: &WorkspaceProps) -> Html {
             <p class="print-only">
                 {"This page prints nothing. Use 'Print both copies' and print from the PDF viewer."}
             </p>
-            <p class="build-note">{format!("build {}", crate::BUILD)}</p>
+            <p class="build-note">
+                {format!("© 2026 Dr Dev Srinivasan · Apache-2.0 · build {}", crate::BUILD)}
+            </p>
+            <p class="build-note build-note-sub">
+                {"Consent forms © Cancer Research UK / The Royal College of Radiologists — not covered by that licence."}
+            </p>
         </div>
     }
 }

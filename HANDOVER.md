@@ -250,10 +250,8 @@ there is no symptom beside them. `verify_renders.py` passes 546/546 across both 
    ticks in page order), so tick *n* was on a different box from item *n*. The app pairs them by
    index, so this would have printed ticks under the wrong wording.
 
-**Visual pass, one form at a time, all boxes ticked in the proof:** 21 forms checked on every
-side-effect page; 5 (sarcoma-extremity, sarcoma-hn, skin-cancer, SRS/SRT brain, SRS/SRT vestibular)
-checked on their first side-effect page, with the remaining pages covered by the mechanical checks
-and identical in layout. Worth finishing page by page before release.
+**Visual pass, one form at a time, all boxes ticked in the proof:** all 26 forms checked on
+every side-effect page. Clean, after the three fixes above.
 
 ## Update — 30 Oct 2026, evening — why the ticks were invisible
 

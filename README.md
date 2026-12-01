@@ -176,10 +176,17 @@ is still ticked (check F).
 
 ---
 
-## Provenance
+## Provenance and licence
 
-The consent forms are © Cancer Research UK, published for use in the NHS at
-cruk.org/sact_consent. This repository contains no CRUK PDFs and no extracted form text; it
-provides the tooling that fetches and fills them.
+The software is © 2026 Dr Dev Srinivasan, released free of charge under the **Apache License,
+Version 2.0** (see `LICENSE`). You may use, modify and redistribute it under those terms;
+copyright remains with the author. `NOTICE` records the attribution that must travel with any
+redistribution.
 
-Not affiliated with or endorsed by Cancer Research UK.
+**The consent forms are not covered by that licence.** SACT forms are © Cancer Research UK;
+radiotherapy forms are © The Royal College of Radiologists. The importer downloads them from
+those publishers at run time and this repository does not redistribute them. Users must satisfy
+themselves that their use of the forms is permitted.
+
+Not affiliated with or endorsed by Cancer Research UK or the Royal College of Radiologists.
+

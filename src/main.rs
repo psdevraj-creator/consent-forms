@@ -17,7 +17,7 @@ mod pdf;
 
 /// Which build this page is running. Shown when something goes wrong so a report can say
 /// exactly which version was in use.
-pub const BUILD: &str = "2026-10-30c";
+pub const BUILD: &str = "2026-12-01";
 
 fn main() {
     let document = web_sys::window().and_then(|window| window.document());
