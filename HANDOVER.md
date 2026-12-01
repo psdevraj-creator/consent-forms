@@ -218,6 +218,43 @@ is passed, so a fix to the drafter silently applies to *new* forms only. After c
 `draft_form_fields.py`, delete `forms/*.json` (the PDF cache under `forms/*.pdf` and
 `sources/forms/` is kept) before re-running, or the new code never touches old bundles.
 
+## Update — 1 Dec 2026 — radiotherapy added
+
+The Royal College of Radiologists' national site-specific radiotherapy forms are now in the app
+alongside the CRUK SACT library: **26 English forms** (Welsh editions and the project documents —
+implementation report, acknowledgements, summary letter — are deliberately excluded). The landing
+screen now asks "Which consent are you taking?" and offers both libraries; 520 SACT + 26 RT.
+
+**A different layout, a different reader.** `tools/rt_extract.py` handles two RCR layouts:
+
+- **list** (21 forms): band label at x≈40, checkbox at x≈141, wording at x≈155. Read like the
+  CRUK forms, with the band as the group heading.
+- **matrix** (5 forms: brain, lymphoma, palliative, sarcoma ×2): one symptom per row and four or
+  five frequency columns, each with its own box. Rows are found from the table's rules, subdivided
+  by box rows when a rule spans a group; wording is the text between them.
+
+`tools/import_rt.py` writes the same bundle shape as SACT, so the same overlay, the same two-copy
+print and the same PATIENT COPY banner apply unchanged.
+
+**Verification** (`tools/verify_rt.py`): 1 623 side effects, 1 623 ticks, 1 644 printed boxes,
+26/26 pass. Boxes in blank write-in rows are exempt — the form prints them for handwriting and
+there is no symptom beside them. `verify_renders.py` passes 546/546 across both libraries.
+
+**Three defects the visual pass found, none of which the numbers caught:**
+
+1. A blank write-in row was being ticked on the palliative form, because the table's closing line
+   ("I confirm that I have had the above side-effects explained") was captured as a symptom.
+2. The last row on sarcoma-cap page 4 ("Oesophageal stricture…") had **five unticked boxes** — it
+   sat below a footer cut-off set too high.
+3. Items and ticks were numbered in different orders on matrix forms (items grouped by heading,
+   ticks in page order), so tick *n* was on a different box from item *n*. The app pairs them by
+   index, so this would have printed ticks under the wrong wording.
+
+**Visual pass, one form at a time, all boxes ticked in the proof:** 21 forms checked on every
+side-effect page; 5 (sarcoma-extremity, sarcoma-hn, skin-cancer, SRS/SRT brain, SRS/SRT vestibular)
+checked on their first side-effect page, with the remaining pages covered by the mechanical checks
+and identical in layout. Worth finishing page by page before release.
+
 ## Update — 30 Oct 2026, evening — why the ticks were invisible
 
 Two hospital PCs printed blank forms while a home PC printed ticks. Both engines available here
