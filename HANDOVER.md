@@ -218,6 +218,32 @@ is passed, so a fix to the drafter silently applies to *new* forms only. After c
 `draft_form_fields.py`, delete `forms/*.json` (the PDF cache under `forms/*.pdf` and
 `sources/forms/` is kept) before re-running, or the new code never touches old bundles.
 
+## Update — 1 Dec 2026 — patient details, field positions
+
+Half-built feature, tracked here so it resumes cleanly. The plan is `docs/plan-patient-details.md`;
+what exists is the **position finding**, not the writing of text.
+
+| Tool | Purpose |
+|---|---|
+| `tools/rt_details.py` | locates the six patient fields on page 1 (label → the rule under it) |
+| `tools/rt_details_one.py` | draws those fields and the initials box on every page of one form, to be looked at |
+| `tools/rt_details_scan.py` | the initials writing box in the bottom-right corner |
+
+Two faults were found by looking, both fixed: the detector first boxed the pink **"Patient
+initials" label** rather than the white writing area beside it; then on the statement page it
+boxed the whole consent **panel**, because there the writing area is filled white and a fill test
+is useless. It now takes the rightmost small rectangle in that corner.
+
+**Verified field positions (page 1, looked at):** rt-anal, rt-benign-skin-cancer, rt-bladder,
+rt-brachytherapy, rt-brain-tumours, rt-gynaecologic-ebrt, rt-gynaecologic-vaginal-vault.
+
+**Verified initials box:** rt-anal (pages 2–4), rt-benign-skin-cancer (page 2).
+
+**Still to check:** the remaining 19 forms' page 1, and the initials box wherever a form prints one.
+
+**Not built:** drawing the values and the signature into the PDF, the on-screen pads, the hash
+stamp. Deliberately after the positions are proven on all 26.
+
 ## Update — 1 Dec 2026 — radiotherapy added
 
 The Royal College of Radiologists' national site-specific radiotherapy forms are now in the app
