@@ -285,4 +285,6 @@ head-and-neck-tcarbof-docetaxel-carboplatin-fluorouracil
 head-and-neck-tpf-docetaxel-cisplatin-fluorouracil
 hepato-pancreato-biliary-hpb-atezolizumab-and-bevacizumab
 hepato-pancreato-biliary-hpb-cabozantinib
+hepato-pancreato-biliary-hpb-cabozantinib-404b08
+hepato-pancreato-biliary-hpb-cabozantinib-953b9c
 lung-afatinib
