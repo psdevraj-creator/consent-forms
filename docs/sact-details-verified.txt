@@ -274,4 +274,6 @@ head-and-neck-cetuximab-radiotherapy
 head-and-neck-cisplatin-fluorouracil
 head-and-neck-cisplatin-fluorouracil-1f3c96
 head-and-neck-ecarbof-epirubicin-carboplatin-fluorouracil
+head-and-neck-ecf
+head-and-neck-methotrexate
 lung-afatinib
