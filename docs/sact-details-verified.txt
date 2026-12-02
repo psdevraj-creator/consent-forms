@@ -253,4 +253,6 @@ haematology-cll-fcr-fludarabine-cyclophosphamide-rituximab-3-days
 haematology-cll-fcr-fludarabine-cyclophosphamide-rituximab-5-days
 haematology-cll-ibrutinib
 haematology-cll-idelalisib-rituximab
+haematology-cll-pirtobrutinib
+haematology-cll-venetoclax
 lung-afatinib
