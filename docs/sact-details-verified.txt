@@ -204,4 +204,10 @@ haematology-all-ponatinib-eda2b0
 haematology-all-tecartus-car-t-cell-therapy
 haematology-all-ukall-14
 haematology-all-ukall-14-intensification-cns-prophylaxis
+haematology-all-ukall-14-intrathecal-systemic-anti-cancer-therapy
+haematology-all-ukall-14-maintenance
+haematology-all-ukall-14-phase-1-induction
+haematology-all-ukall-14-phase-2-induction
+haematology-all-ukall-60-intensive-philadelphia-negative
+haematology-all-ukall-60-non-intensive-intensive-philadelphia-negative
 lung-afatinib
