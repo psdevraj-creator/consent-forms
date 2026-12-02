@@ -283,4 +283,6 @@ head-and-neck-nivolumab-a0a97d
 head-and-neck-nivolumab-ffb1e7
 head-and-neck-tcarbof-docetaxel-carboplatin-fluorouracil
 head-and-neck-tpf-docetaxel-cisplatin-fluorouracil
+hepato-pancreato-biliary-hpb-atezolizumab-and-bevacizumab
+hepato-pancreato-biliary-hpb-cabozantinib
 lung-afatinib
