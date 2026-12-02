@@ -218,4 +218,11 @@ haematology-aml-atra-ato
 haematology-aml-azacitidine
 haematology-aml-azacitidine-venetoclax
 haematology-aml-da-daunorubicin-and-cytarabine
+haematology-aml-etoposide-po
+haematology-aml-flag
+haematology-aml-flag-idarubicin
+haematology-aml-gemtuzumab-ozogamicin-chemotherapy
+haematology-aml-gemtuzumab-ozogamicin-with-daunorubicin-and-cytarabine
+haematology-aml-gilteritinib
+haematology-aml-high-dose-cytarabine-ara-c
 lung-afatinib
