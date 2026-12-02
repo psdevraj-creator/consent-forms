@@ -267,4 +267,6 @@ haematology-cml-nilotinib
 haematology-cml-peginterferon-alfa
 head-and-neck-carboplatin-fluorouracil
 head-and-neck-carboplatin-radiotherapy
+head-and-neck-cetuximab
+head-and-neck-cetuximab-carboplatin-fluorouracil
 lung-afatinib
