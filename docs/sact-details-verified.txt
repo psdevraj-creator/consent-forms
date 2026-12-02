@@ -279,4 +279,6 @@ head-and-neck-methotrexate
 head-and-neck-nivolumab-3ca43c
 head-and-neck-nivolumab-601c8e
 head-and-neck-nivolumab-838bbe
+head-and-neck-nivolumab-a0a97d
+head-and-neck-nivolumab-ffb1e7
 lung-afatinib
