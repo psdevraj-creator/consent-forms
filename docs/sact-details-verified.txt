@@ -237,4 +237,7 @@ haematology-aml-mace-amsacrine-cytarabine-etoposide
 haematology-aml-mec
 haematology-aml-midac
 haematology-aml-midostaurin-chemo-da-hd-ara-c
+haematology-aml-midostaurin-chemotherapy
+haematology-aml-mitoxantrone
+haematology-aml-quizartinib-chemotherapy-da-amp-high-dose-cytarabine
 lung-afatinib
