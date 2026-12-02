@@ -276,4 +276,7 @@ head-and-neck-cisplatin-fluorouracil-1f3c96
 head-and-neck-ecarbof-epirubicin-carboplatin-fluorouracil
 head-and-neck-ecf
 head-and-neck-methotrexate
+head-and-neck-nivolumab-3ca43c
+head-and-neck-nivolumab-601c8e
+head-and-neck-nivolumab-838bbe
 lung-afatinib
