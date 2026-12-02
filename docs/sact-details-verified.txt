@@ -246,4 +246,7 @@ haematology-aml-sorafenib-d70494
 haematology-cll-acalabrutinib
 haematology-cll-bendamustine-rituximab
 haematology-cll-bendamustine-rituximab-df6e00
+haematology-cll-chlorambucil
+haematology-cll-chlorambucil-obinutuzumab
+haematology-cll-chlorambucil-rituximab
 lung-afatinib
