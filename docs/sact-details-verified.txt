@@ -228,4 +228,8 @@ haematology-aml-high-dose-cytarabine-ara-c
 haematology-aml-high-dose-cytarabine-ara-c-amsacrine
 haematology-aml-hydroxycarbamide
 haematology-aml-hydroxycarbamide-13c138
+haematology-aml-hydroxycarbamide-dead49
+haematology-aml-ivosidenib-and-azacitidine
+haematology-aml-liposomal-daunorubicin-cytarabine-vyxeos
+haematology-aml-low-dose-cytarabine-ara-c
 lung-afatinib
