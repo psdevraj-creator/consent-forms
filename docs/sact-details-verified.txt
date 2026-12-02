@@ -225,4 +225,7 @@ haematology-aml-gemtuzumab-ozogamicin-chemotherapy
 haematology-aml-gemtuzumab-ozogamicin-with-daunorubicin-and-cytarabine
 haematology-aml-gilteritinib
 haematology-aml-high-dose-cytarabine-ara-c
+haematology-aml-high-dose-cytarabine-ara-c-amsacrine
+haematology-aml-hydroxycarbamide
+haematology-aml-hydroxycarbamide-13c138
 lung-afatinib
