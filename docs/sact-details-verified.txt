@@ -234,4 +234,7 @@ haematology-aml-liposomal-daunorubicin-cytarabine-vyxeos
 haematology-aml-low-dose-cytarabine-ara-c
 haematology-aml-low-dose-cytarabine-ara-c-venetoclax
 haematology-aml-mace-amsacrine-cytarabine-etoposide
+haematology-aml-mec
+haematology-aml-midac
+haematology-aml-midostaurin-chemo-da-hd-ara-c
 lung-afatinib
