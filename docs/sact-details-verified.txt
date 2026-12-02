@@ -281,4 +281,6 @@ head-and-neck-nivolumab-601c8e
 head-and-neck-nivolumab-838bbe
 head-and-neck-nivolumab-a0a97d
 head-and-neck-nivolumab-ffb1e7
+head-and-neck-tcarbof-docetaxel-carboplatin-fluorouracil
+head-and-neck-tpf-docetaxel-cisplatin-fluorouracil
 lung-afatinib
