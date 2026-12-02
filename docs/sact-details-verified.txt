@@ -260,4 +260,6 @@ haematology-cll-venetoclax-obinutuzumab
 haematology-cll-venetoclax-rituximab
 haematology-cll-zanubrutinib
 haematology-cml-asciminib
+haematology-cml-bosutinib
+haematology-cml-dasatinib
 lung-afatinib
