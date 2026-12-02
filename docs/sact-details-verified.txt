@@ -240,4 +240,6 @@ haematology-aml-midostaurin-chemo-da-hd-ara-c
 haematology-aml-midostaurin-chemotherapy
 haematology-aml-mitoxantrone
 haematology-aml-quizartinib-chemotherapy-da-amp-high-dose-cytarabine
+haematology-aml-sorafenib
+haematology-aml-sorafenib-7b718d
 lung-afatinib
