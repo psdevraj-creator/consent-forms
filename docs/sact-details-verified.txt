@@ -249,4 +249,6 @@ haematology-cll-bendamustine-rituximab-df6e00
 haematology-cll-chlorambucil
 haematology-cll-chlorambucil-obinutuzumab
 haematology-cll-chlorambucil-rituximab
+haematology-cll-fcr-fludarabine-cyclophosphamide-rituximab-3-days
+haematology-cll-fcr-fludarabine-cyclophosphamide-rituximab-5-days
 lung-afatinib
