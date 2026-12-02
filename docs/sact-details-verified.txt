@@ -262,4 +262,9 @@ haematology-cll-zanubrutinib
 haematology-cml-asciminib
 haematology-cml-bosutinib
 haematology-cml-dasatinib
+haematology-cml-interferon-alfa
+haematology-cml-nilotinib
+haematology-cml-peginterferon-alfa
+head-and-neck-carboplatin-fluorouracil
+head-and-neck-carboplatin-radiotherapy
 lung-afatinib
