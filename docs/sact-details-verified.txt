@@ -329,3 +329,4 @@ lung-cisplatin-pemetrexed
 lung-cisplatin-pemetrexed-pembrolizumab
 lung-cisplatin-vinorelbine
 lung-crizotinib
+lung-dabrafenib-and-trametinib
