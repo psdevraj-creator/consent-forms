@@ -319,3 +319,5 @@ lung-carboplatin-paclitaxel-and-nivolumab
 lung-carboplatin-paclitaxel-and-pembrolizumab
 lung-carboplatin-pemetrexed
 lung-carboplatin-pemetrexed-and-nivolumab
+lung-carboplatin-pemetrexed-and-pembrolizumab
+lung-carboplatin-vinorelbine
