@@ -343,3 +343,4 @@ lung-larotrectinib
 lung-larotrectinib-c3b030
 lung-lorlatinib
 lung-nintedanib-docetaxel
+lung-osimertinib
