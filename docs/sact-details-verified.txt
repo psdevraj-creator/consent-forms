@@ -332,3 +332,5 @@ lung-crizotinib
 lung-dabrafenib-and-trametinib
 lung-dabrafenib-and-trametinib-bf948a
 lung-dacomitinib
+lung-durvalumab
+lung-durvalumab-with-carboplatin-and-etoposide
