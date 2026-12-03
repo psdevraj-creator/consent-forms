@@ -352,3 +352,4 @@ lung-selpercatinib-e6f64f
 lung-sotorasib
 lung-tepotinib
 lung-topotecan-oral
+lung-vinorelbine-oral
