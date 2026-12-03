@@ -384,3 +384,4 @@ melanoma-skin-dacarbazine
 melanoma-skin-dacarbazine-25bb58
 melanoma-skin-encorafenib-binimetinib
 melanoma-skin-ipilimumab
+melanoma-skin-ipilimumab-nivolumab
