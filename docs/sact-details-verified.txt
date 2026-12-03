@@ -379,3 +379,4 @@ lymphoma-r-lenalidomide
 lymphoma-rcvp
 lymphoma-rituximab-maintenance
 melanoma-skin-dabrafenib
+melanoma-skin-dabrafenib-trametinib
