@@ -388,3 +388,4 @@ melanoma-skin-ipilimumab-nivolumab
 melanoma-skin-nivolumab-with-relatlimab
 melanoma-skin-talimogene-laherparepvec-imlygic
 melanoma-skin-tebentafusp
+multiple-myeloma-bortezomib-and-dexamethasone
