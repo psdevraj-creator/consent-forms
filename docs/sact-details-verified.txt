@@ -338,3 +338,4 @@ lung-durvalumab-with-cisplatin-and-etoposide
 lung-encorafenib-with-binimetinib
 lung-erlotinib
 lung-gefitinib
+lung-ipilimumab-and-nivolumab
