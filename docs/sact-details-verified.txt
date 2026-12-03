@@ -386,3 +386,4 @@ melanoma-skin-encorafenib-binimetinib
 melanoma-skin-ipilimumab
 melanoma-skin-ipilimumab-nivolumab
 melanoma-skin-nivolumab-with-relatlimab
+melanoma-skin-talimogene-laherparepvec-imlygic
