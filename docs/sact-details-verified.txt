@@ -378,3 +378,4 @@ lymphoma-r-codox-m-r-ivac
 lymphoma-r-lenalidomide
 lymphoma-rcvp
 lymphoma-rituximab-maintenance
+melanoma-skin-dabrafenib
