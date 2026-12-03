@@ -321,3 +321,5 @@ lung-carboplatin-pemetrexed
 lung-carboplatin-pemetrexed-and-nivolumab
 lung-carboplatin-pemetrexed-and-pembrolizumab
 lung-carboplatin-vinorelbine
+lung-cav-cyclophosphamide-doxorubicin-vincristine
+lung-cemiplimab-with-carboplatin-and-paclitaxel
