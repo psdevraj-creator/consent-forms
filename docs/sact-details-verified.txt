@@ -345,3 +345,4 @@ lung-lorlatinib
 lung-nintedanib-docetaxel
 lung-osimertinib
 lung-osimertinib-with-pemetrexed-and-carboplatin
+lung-osimertinib-with-pemetrexed-and-cisplatin
