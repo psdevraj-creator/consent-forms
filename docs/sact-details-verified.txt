@@ -356,3 +356,4 @@ lung-vinorelbine-oral
 lymphoma-a-avd
 lymphoma-abvd
 lymphoma-bv-chp
+lymphoma-chop
