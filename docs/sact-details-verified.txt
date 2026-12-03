@@ -339,3 +339,4 @@ lung-encorafenib-with-binimetinib
 lung-erlotinib
 lung-gefitinib
 lung-ipilimumab-and-nivolumab
+lung-larotrectinib
