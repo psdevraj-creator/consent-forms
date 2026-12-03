@@ -317,3 +317,5 @@ lung-brigatinib
 lung-cap-cyclophosphamide-doxorubicin-cisplatin
 lung-carboplatin-paclitaxel-and-nivolumab
 lung-carboplatin-paclitaxel-and-pembrolizumab
+lung-carboplatin-pemetrexed
+lung-carboplatin-pemetrexed-and-nivolumab
