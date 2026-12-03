@@ -296,4 +296,6 @@ hepato-pancreato-biliary-hpb-folfirinox
 hepato-pancreato-biliary-hpb-folfox-oxaliplatin-and-fluorouracil
 hepato-pancreato-biliary-hpb-futibatinib
 hepato-pancreato-biliary-hpb-gemcitabine-and-carboplatin
+hepato-pancreato-biliary-hpb-gemcitabine-and-cisplatin
+hepato-pancreato-biliary-hpb-gemcitabine-capecitabine
 lung-afatinib
