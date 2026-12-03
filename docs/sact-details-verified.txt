@@ -304,4 +304,6 @@ hepato-pancreato-biliary-hpb-lenvatinib
 hepato-pancreato-biliary-hpb-lenvatinib-517989
 hepato-pancreato-biliary-hpb-pemigatinib
 hepato-pancreato-biliary-hpb-zanidatamab
+kaposi-sarcoma-pegylated-liposomal-doxorubicin-caelyx
 lung-afatinib
+lung-alectinib
