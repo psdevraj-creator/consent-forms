@@ -349,3 +349,5 @@ lung-osimertinib-with-pemetrexed-and-cisplatin
 lung-ramucirumab-docetaxel
 lung-selpercatinib
 lung-selpercatinib-e6f64f
+lung-sotorasib
+lung-tepotinib
