@@ -298,4 +298,6 @@ hepato-pancreato-biliary-hpb-futibatinib
 hepato-pancreato-biliary-hpb-gemcitabine-and-carboplatin
 hepato-pancreato-biliary-hpb-gemcitabine-and-cisplatin
 hepato-pancreato-biliary-hpb-gemcitabine-capecitabine
+hepato-pancreato-biliary-hpb-gemcitabine-paclitaxel-albumin-bound-abraxane
+hepato-pancreato-biliary-hpb-ivosidenib
 lung-afatinib
