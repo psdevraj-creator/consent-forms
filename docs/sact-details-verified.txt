@@ -313,3 +313,5 @@ lung-atezolizumab
 lung-atezolizumab-aa71d0
 lung-atezolizumab-bevacizumab-carboplatin-and-paclitaxel
 lung-atezolizumab-carboplatin-and-etoposide
+lung-brigatinib
+lung-cap-cyclophosphamide-doxorubicin-cisplatin
