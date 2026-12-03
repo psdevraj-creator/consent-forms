@@ -287,4 +287,7 @@ hepato-pancreato-biliary-hpb-atezolizumab-and-bevacizumab
 hepato-pancreato-biliary-hpb-cabozantinib
 hepato-pancreato-biliary-hpb-cabozantinib-404b08
 hepato-pancreato-biliary-hpb-cabozantinib-953b9c
+hepato-pancreato-biliary-hpb-capecitabine-radiotherapy
+hepato-pancreato-biliary-hpb-durvalumab-with-gemcitabine-and-cisplatin
+hepato-pancreato-biliary-hpb-durvalumab-with-gemcitabine-and-cisplatin-660bf2
 lung-afatinib
