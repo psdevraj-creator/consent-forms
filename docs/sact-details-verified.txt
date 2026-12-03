@@ -292,4 +292,6 @@ hepato-pancreato-biliary-hpb-durvalumab-with-gemcitabine-and-cisplatin
 hepato-pancreato-biliary-hpb-durvalumab-with-gemcitabine-and-cisplatin-660bf2
 hepato-pancreato-biliary-hpb-durvalumab-with-tremelimumab
 hepato-pancreato-biliary-hpb-fluorouracil-modified-de-gramont
+hepato-pancreato-biliary-hpb-folfirinox
+hepato-pancreato-biliary-hpb-folfox-oxaliplatin-and-fluorouracil
 lung-afatinib
