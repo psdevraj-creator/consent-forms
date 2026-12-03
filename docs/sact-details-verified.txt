@@ -397,3 +397,4 @@ multiple-myeloma-dvtd-daratumumab-bortezomib-thalidomide-and-dexamethasone
 multiple-myeloma-ird-ixazomib-lenalidomide-and-dexamethasone
 multiple-myeloma-isatuximab-pomalidomide-and-dexamethasone
 multiple-myeloma-krd-carfilzomib-lenalidomide-and-dexamethasone
+multiple-myeloma-lenalidomide-and-dexamethasone
