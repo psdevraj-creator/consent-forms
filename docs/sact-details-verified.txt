@@ -392,3 +392,4 @@ multiple-myeloma-bortezomib-and-dexamethasone
 multiple-myeloma-cyclophosphamide-oral-dexamethasone
 multiple-myeloma-daratumumab-monotherapy
 multiple-myeloma-drd-daratumumab-lenalidomide-and-dexamethasone
+multiple-myeloma-dvd-daratumumab-bortezomib-and-dexamethasone
