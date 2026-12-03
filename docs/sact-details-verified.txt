@@ -325,3 +325,5 @@ lung-cav-cyclophosphamide-doxorubicin-vincristine
 lung-cemiplimab-with-carboplatin-and-paclitaxel
 lung-cemiplimab-with-carboplatin-and-pemetrexed
 lung-ceritinib
+lung-cisplatin-pemetrexed
+lung-cisplatin-pemetrexed-pembrolizumab
