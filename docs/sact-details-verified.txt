@@ -307,3 +307,5 @@ hepato-pancreato-biliary-hpb-zanidatamab
 kaposi-sarcoma-pegylated-liposomal-doxorubicin-caelyx
 lung-afatinib
 lung-alectinib
+lung-amivantamab-with-carboplatin-and-pemetrexed
+lung-amivantamab-with-lazertinib
