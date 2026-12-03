@@ -290,4 +290,6 @@ hepato-pancreato-biliary-hpb-cabozantinib-953b9c
 hepato-pancreato-biliary-hpb-capecitabine-radiotherapy
 hepato-pancreato-biliary-hpb-durvalumab-with-gemcitabine-and-cisplatin
 hepato-pancreato-biliary-hpb-durvalumab-with-gemcitabine-and-cisplatin-660bf2
+hepato-pancreato-biliary-hpb-durvalumab-with-tremelimumab
+hepato-pancreato-biliary-hpb-fluorouracil-modified-de-gramont
 lung-afatinib
