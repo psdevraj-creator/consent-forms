@@ -473,3 +473,8 @@ sarcoma-vincristine-and-cyclophosphamide
 sarcoma-vinorelbine-and-cyclophosphamide
 sarcoma-vit
 skin-alemtuzumab
+skin-avelumab
+skin-avelumab-78bbb3
+skin-bexarotene
+skin-capecitabine-cisplatin
+skin-chlorambucil-prednisolone
