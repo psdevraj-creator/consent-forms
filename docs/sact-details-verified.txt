@@ -434,3 +434,6 @@ oesophago-gastric-durvalumab-with-flot
 oesophago-gastric-flot-docetaxel-fluorouracil-and-oxaliplatin
 oesophago-gastric-fluorouracil-pvi-radiotherapy
 oesophago-gastric-folfiri-fluorouracil-and-irinotecan
+oesophago-gastric-folfox-fluorouracil-and-oxaliplatin-radiotherapy
+oesophago-gastric-hof-trastuzumab-oxaliplatin-and-fluorouracil
+oesophago-gastric-hox-capecitabine-oxaliplatin-and-trastuzumab
