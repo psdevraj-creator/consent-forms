@@ -481,3 +481,5 @@ skin-chlorambucil-prednisolone
 skin-chop-21
 skin-chop-21-rituximab-chop-r
 skin-cvp-cyclophosphamide-vincristine-prednisolone
+skin-interferon-alfa-2a-roferon-a
+skin-liposomal-doxorubicin-caelyx
