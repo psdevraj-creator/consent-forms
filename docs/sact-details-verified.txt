@@ -463,3 +463,6 @@ sarcoma-map
 sarcoma-mifamurtide
 sarcoma-pegylated-liposomal-doxorubicin
 sarcoma-pegylated-liposomal-doxorubicin-and-ifosfamide
+sarcoma-trabectedine
+sarcoma-va
+sarcoma-vac
