@@ -495,3 +495,7 @@ urology-bladder-accelerated-m-vac-methotrexate-vinblastine-doxorubicin-cisplatin
 urology-bladder-enfortumab-vedotin-with-pembrolizumab
 urology-bladder-erdafitinib
 urology-bladder-gemcitabine-radiotherapy
+urology-bladder-mitomycin-fluorouracil-radiotherapy
+urology-germ-cell-bep-bleomycin-etoposide-cisplatin
+urology-germ-cell-carboplatin-etoposide-bleomycin
+urology-germ-cell-ep-etoposide-cisplatin
