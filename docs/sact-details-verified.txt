@@ -452,3 +452,7 @@ sarcoma-doxorubicin-dacarbazine
 sarcoma-doxorubicin-ifosfamide
 sarcoma-etoposide-oral
 sarcoma-etoposide-oral-832b0b
+sarcoma-gemcitabine-dacarbazine
+sarcoma-gemcitabine-docetaxel
+sarcoma-ie
+sarcoma-ie-and-methotrexate
