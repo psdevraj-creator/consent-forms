@@ -466,3 +466,6 @@ sarcoma-pegylated-liposomal-doxorubicin-and-ifosfamide
 sarcoma-trabectedine
 sarcoma-va
 sarcoma-vac
+sarcoma-vai
+sarcoma-vdc-and-ie
+sarcoma-vide
