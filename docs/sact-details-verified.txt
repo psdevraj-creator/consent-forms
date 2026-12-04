@@ -490,3 +490,5 @@ skin-vismodegib
 supportive-medicines-denosumab
 supportive-medicines-zoledronic-acid
 thyroid-entrectinib
+thyroid-vandetanib
+urology-bladder-accelerated-m-vac-methotrexate-vinblastine-doxorubicin-cisplatin
