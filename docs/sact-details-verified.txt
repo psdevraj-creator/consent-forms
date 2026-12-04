@@ -487,3 +487,4 @@ skin-methotrexate-oral
 skin-pentostatin
 skin-rituximab
 skin-vismodegib
+supportive-medicines-denosumab
