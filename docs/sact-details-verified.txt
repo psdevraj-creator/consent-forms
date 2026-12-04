@@ -423,3 +423,8 @@ neuroendocrine-and-adrenal-fluorouracil-cisplatin-and-streptozocin-fcisst
 neuroendocrine-and-adrenal-gemcitabine-and-capecitabine
 neuroendocrine-and-adrenal-mitotane
 neuroendocrine-and-adrenal-oxaliplatin-irinotecan-and-fluorouracil-folfoxiri
+oesophago-gastric-capox-capecitabine-and-oxaliplatin
+oesophago-gastric-carboplatin-and-capecitabine-radiotherapy
+oesophago-gastric-carboplatin-and-fluorouracil-radiotherapy
+oesophago-gastric-cisplatin-and-capecitabine-radiotherapy
+oesophago-gastric-cisplatin-and-fluorouracil-radiotherapy
