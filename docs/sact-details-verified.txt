@@ -499,3 +499,12 @@ urology-bladder-mitomycin-fluorouracil-radiotherapy
 urology-germ-cell-bep-bleomycin-etoposide-cisplatin
 urology-germ-cell-carboplatin-etoposide-bleomycin
 urology-germ-cell-ep-etoposide-cisplatin
+urology-germ-cell-tip-paclitaxel-ifosfamide-cisplatin
+urology-germ-cell-veip-vinblastine-ifosfamide-cisplatin
+urology-germ-cell-vip-etoposide-ifosfamide-cisplatin
+urology-prostate-abiraterone-with-prednisolone
+urology-prostate-apalutamide
+urology-prostate-cabazitaxel-with-prednisolone
+urology-prostate-darolutamide
+urology-prostate-darolutamide-and-docetaxel-with-adt
+urology-prostate-docetaxel-with-prednisolone
