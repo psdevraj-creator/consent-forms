@@ -478,3 +478,6 @@ skin-avelumab-78bbb3
 skin-bexarotene
 skin-capecitabine-cisplatin
 skin-chlorambucil-prednisolone
+skin-chop-21
+skin-chop-21-rituximab-chop-r
+skin-cvp-cyclophosphamide-vincristine-prednisolone
