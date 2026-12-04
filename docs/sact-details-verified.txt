@@ -469,3 +469,5 @@ sarcoma-vac
 sarcoma-vai
 sarcoma-vdc-and-ie
 sarcoma-vide
+sarcoma-vincristine-and-cyclophosphamide
+sarcoma-vinorelbine-and-cyclophosphamide
