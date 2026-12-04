@@ -77,28 +77,18 @@ box by box.
 
 **Next task, in this order**
 
-1. **SACT statements read badly.** … (see below)
-
-**SACT declaration wording — diagnosis so far (5 Dec 2026)**
-
-Two attempts were made and both reverted; the repository matches the verified bundles.
-
-- `build_statements` (`tools/draft_form_fields.py`) reads one printed line per `page_rows` row,
-  then appends following rows until the next box. Continuation lines start at the *box* column
-  (`x0 ≈ 51.8`), so x-matching is not the problem it was on the radiotherapy forms.
-- What goes wrong is a **missing middle line**: "I have discussed the side effects of the
-  recommended …" jumps straight to "straight away or in the future …", so
-  "treatment, both those that might happen" is never captured. The line exists in the PDF; it is
-  being grouped into a neighbouring row (two lines sharing a baseline within `page_rows`'s 3 pt
-  tolerance) or dropped by a stop pattern.
-- Next step: print every `page_rows` row for `forms/breast-ac-docetaxel.pdf` page 4 with its
-  `top` and `x0`, find where the missing line went, and fix that — **not** the continuation test.
-  Then re-import (`python tools/import_all.py --force`), re-apply
-  (`python tools/sact_sweep.py --apply`), re-run the tick proofs, and read the declarations on a
-  sample of forms.
-
-2. **The Store package**: `store/` folder with the MSIX shell, icons, listing text, privacy
+1. **The Store package**: `store/` folder with the MSIX shell, icons, listing text, privacy
    policy; the IT page and intranet zip already exist in `site/it/`.
+
+**SACT declaration wording — solved (5 Dec 2026)**
+
+`tools/sact_statements.py` now re-reads every declaration from the page itself: the verified box
+position anchors a rectangular region that runs from that line down to the line above the next
+declaration and across the full printed width, and `extract_text` returns whole lines — no
+per-word filtering, no continuation rules. The last declaration on a page stops at the next
+printed heading. Applied to all 520 bundles and checked by eye on `breast-ac-docetaxel` and
+`lung-erlotinib` against the rendered page; the text matches word for word. Tick positions were
+untouched: `verify_boxes` still passes 546/546 with 20 907 ticks.
 
 **Open defects found by the sweep (do not mark these forms good until fixed)**
 
