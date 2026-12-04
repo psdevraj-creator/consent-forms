@@ -101,7 +101,9 @@ box by box.
   (`responsible health professional` → consultant, `hospital name/stamp` → hospital), then those
   forms re-imported and re-checked.
 
-**Done so far: 179 of 520**, recorded in `docs/sact-details-verified.txt`.
+**Done: all 520 chemotherapy forms and all 26 radiotherapy forms**, recorded in
+`docs/sact-details-verified.txt`. The Full version is therefore switched on for both libraries
+(every bundle carries `details_verified: true`).
 
 Two findings from the sweep so far, both benign: thirteen forms print no consultant line in the
 patient block (the only "Consultant:" on them is the footer), so the app correctly offers none;
