@@ -508,3 +508,14 @@ urology-prostate-cabazitaxel-with-prednisolone
 urology-prostate-darolutamide
 urology-prostate-darolutamide-and-docetaxel-with-adt
 urology-prostate-docetaxel-with-prednisolone
+urology-prostate-enzalutamide
+urology-prostate-olaparib-with-abiraterone-and-prednisolone
+urology-renal-cell-avelumab-axitinib
+urology-renal-cell-axitinib
+urology-renal-cell-belzutifan
+urology-renal-cell-cabozantinib-nivolumab
+urology-renal-cell-gemcitabine-doxorubicin
+urology-renal-cell-lenvatinib-everolimus
+urology-renal-cell-nivolumab-ipilimumab
+urology-renal-cell-pazopanib
+urology-renal-cell-tivozanib
