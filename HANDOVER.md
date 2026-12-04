@@ -77,17 +77,27 @@ box by box.
 
 **Next task, in this order**
 
-1. **SACT statements read badly.** On the chemotherapy forms the declaration text is stitched
-   from rows that cross the printed columns, so entries come out as "I have explained the course
-   of treatment and" or "I have discussed the side effects of the recommended straight away or in
-   the future". The radiotherapy extractor (`tools/rt_statements.py`) now reads column by column
-   and repairs wrapped Yes/No pairs; the SACT one (`build_statements` in
-   `tools/draft_form_fields.py`, driven by `page_rows`) needs the same treatment: cluster the
-   boxes into printed columns, read each column on its own, and keep a wrapped sentence whole.
-   This does not affect where the ticks print — those are already verified — only the wording on
-   the page.
-2. **Resume the SACT details sweep** at 114 of 520 (`python tools/sact_sweep.py --check`).
-3. **The Store package**: `store/` folder with the MSIX shell, icons, listing text, privacy
+1. **SACT statements read badly.** … (see below)
+
+**SACT declaration wording — diagnosis so far (5 Dec 2026)**
+
+Two attempts were made and both reverted; the repository matches the verified bundles.
+
+- `build_statements` (`tools/draft_form_fields.py`) reads one printed line per `page_rows` row,
+  then appends following rows until the next box. Continuation lines start at the *box* column
+  (`x0 ≈ 51.8`), so x-matching is not the problem it was on the radiotherapy forms.
+- What goes wrong is a **missing middle line**: "I have discussed the side effects of the
+  recommended …" jumps straight to "straight away or in the future …", so
+  "treatment, both those that might happen" is never captured. The line exists in the PDF; it is
+  being grouped into a neighbouring row (two lines sharing a baseline within `page_rows`'s 3 pt
+  tolerance) or dropped by a stop pattern.
+- Next step: print every `page_rows` row for `forms/breast-ac-docetaxel.pdf` page 4 with its
+  `top` and `x0`, find where the missing line went, and fix that — **not** the continuation test.
+  Then re-import (`python tools/import_all.py --force`), re-apply
+  (`python tools/sact_sweep.py --apply`), re-run the tick proofs, and read the declarations on a
+  sample of forms.
+
+2. **The Store package**: `store/` folder with the MSIX shell, icons, listing text, privacy
    policy; the IT page and intranet zip already exist in `site/it/`.
 
 **Open defects found by the sweep (do not mark these forms good until fixed)**
