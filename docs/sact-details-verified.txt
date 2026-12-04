@@ -492,3 +492,6 @@ supportive-medicines-zoledronic-acid
 thyroid-entrectinib
 thyroid-vandetanib
 urology-bladder-accelerated-m-vac-methotrexate-vinblastine-doxorubicin-cisplatin
+urology-bladder-enfortumab-vedotin-with-pembrolizumab
+urology-bladder-erdafitinib
+urology-bladder-gemcitabine-radiotherapy
