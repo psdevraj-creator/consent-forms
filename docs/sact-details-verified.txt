@@ -399,3 +399,6 @@ multiple-myeloma-isatuximab-pomalidomide-and-dexamethasone
 multiple-myeloma-krd-carfilzomib-lenalidomide-and-dexamethasone
 multiple-myeloma-lenalidomide-and-dexamethasone
 multiple-myeloma-lenalidomide-maintenance
+multiple-myeloma-pcd-pomalidomide-cyclophosphamide-and-dexamethasone
+multiple-myeloma-pomalidomide-and-dexamethasone
+multiple-myeloma-vcd-bortezomib-cyclophosphamide-and-dexamethasone
