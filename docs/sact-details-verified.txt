@@ -437,3 +437,8 @@ oesophago-gastric-folfiri-fluorouracil-and-irinotecan
 oesophago-gastric-folfox-fluorouracil-and-oxaliplatin-radiotherapy
 oesophago-gastric-hof-trastuzumab-oxaliplatin-and-fluorouracil
 oesophago-gastric-hox-capecitabine-oxaliplatin-and-trastuzumab
+oesophago-gastric-nivolumab-with-capox-capecitabine-and-oxaliplatin
+oesophago-gastric-nivolumab-with-folfox-fluorouracil-and-oxaliplatin
+oesophago-gastric-paclitaxel-and-carboplatin-radiotherapy
+oesophago-gastric-pembrolizumab-with-capox-capecitabine-and-oxaliplatin
+oesophago-gastric-pembrolizumab-with-folfox-fluorouracil-and-oxaliplatin
