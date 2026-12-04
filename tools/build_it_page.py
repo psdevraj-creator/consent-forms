@@ -18,11 +18,15 @@ import html
 import pathlib
 import re
 import zipfile
+from datetime import UTC, datetime
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 IT = SITE / "it"
 MAIN_RS = ROOT / "src" / "main.rs"
+
+# Where this page lives once uploaded, so IT can come back to it for a newer build.
+PUBLIC_IT_URL = "https://www.dpsoncology.com/consent/it/"
 
 
 def build_id() -> str:
@@ -65,8 +69,8 @@ PAGE = """<!DOCTYPE html>
     padding: 28px 24px;
   }
   header .wrap { max-width: 860px; margin: 0 auto; }
-  header h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.25; }
-  header p { margin: 0; opacity: 0.9; font-size: 15px; }
+  header h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.25; color: #ffffff; }
+  header p { margin: 0; font-size: 15px; color: #ffffff; opacity: 0.92; }
   main { max-width: 860px; margin: 0 auto; padding: 28px 24px 60px; }
   section {
     background: var(--surface);
@@ -127,12 +131,12 @@ PAGE = """<!DOCTYPE html>
 
 <main>
   <div class="caveat">
-    <strong>Only the Microsoft Store version updates itself.</strong>
+    <strong>This copy does not update itself.</strong>
     <p>
-      If you deploy the copy on this page on your own network, nothing will ever update it — no
-      security fixes, no new forms, no corrections. The Store version installs and updates
-      automatically through Microsoft Store. If clinicians install from the Store, please allow
-      Store updates to run for it; that is the only supported way to receive changes.
+      Nothing on this page changes once it is on your network — no new forms, no corrections.
+      Come back to <a href="{public_url}">{public_url}</a> to check for a newer build and download
+      it again. The build you are running is shown in the footer of the app and in
+      <a href="VERSION.txt">VERSION.txt</a>.
     </p>
   </div>
 
@@ -151,24 +155,26 @@ PAGE = """<!DOCTYPE html>
   </section>
 
   <section>
-    <h2>Two ways to run it</h2>
+    <h2>Checking for updates</h2>
+    <p>
+      Each build has an identifier, printed in the footer of the app and recorded in
+      <a href="VERSION.txt">VERSION.txt</a>. Compare the identifier on this page with the one you
+      deployed; if they differ, download the current package and replace the files.
+    </p>
     <table>
       <tr>
-        <th>Deployment</th>
-        <th>Updates</th>
-        <th>When to choose it</th>
+        <th>What you have</th>
+        <th>How to update it</th>
       </tr>
       <tr>
-        <td><strong>Microsoft Store app</strong></td>
-        <td>Automatic, through Store updates</td>
-        <td>Default. Nothing for IT to host or patch.</td>
+        <td><strong>This page</strong> — <a href="{public_url}">{public_url}</a></td>
+        <td>The authoritative copy. Revisit it, download the current package, redeploy.</td>
       </tr>
       <tr>
-        <td><strong>Intranet copy</strong> (this page)</td>
-        <td>None. Updating it is then your job.</td>
+        <td><strong>What you pasted on your own server</strong></td>
         <td>
-          Where the Store is blocked, or where the app must be served from a trusted internal
-          address.
+          It stays exactly as you deployed it until you replace the files yourself. There is no
+          automatic update, and no call home.
         </td>
       </tr>
     </table>
@@ -238,8 +244,12 @@ PAGE = """<!DOCTYPE html>
   <section>
     <h2>Build</h2>
     <p class="muted">
-      Build <code>{build}</code>. Packaged {zip_name}.
+      Build <code>{build}</code>, packaged {date}. The package is <code>{zip_name}</code>.
       If a clinician reports a problem, this build id and the form's name are what to quote.
+    </p>
+    <p class="muted">
+      Every build is listed in <a href="VERSION.txt">VERSION.txt</a>, so you can compare what you
+      are running with what is here.
     </p>
   </section>
 </main>
@@ -280,17 +290,72 @@ def main() -> None:
     size_mb = target.stat().st_size / (1024 * 1024)
     (IT / "SHA256SUMS.txt").write_text(f"{digest}  {zip_name}\n", encoding="utf-8")
 
+    today = datetime.now(UTC).date().isoformat()
+    write_version_file(build, today, zip_name, digest, size_mb, len(forms))
+
     (IT / "index.html").write_text(
         PAGE.replace("{zip_name}", zip_name)
         .replace("{build}", html.escape(build))
+        .replace("{date}", today)
+        .replace("{public_url}", PUBLIC_IT_URL)
         .replace("{size}", f"{size_mb:.0f}")
         .replace("{count}", str(len(forms))),
         encoding="utf-8",
     )
 
     print(f"  {IT / 'index.html'}")
+    print(f"  {IT / 'VERSION.txt'}")
     print(f"  {target} ({size_mb:.1f} MB)")
     print(f"  sha256 {digest[:16]}…")
+
+
+def write_version_file(
+    build: str,
+    today: str,
+    zip_name: str,
+    digest: str,
+    size_mb: float,
+    forms: int,
+) -> None:
+    """Keep one running record of every build, and ship the current copy with the package.
+
+    `docs/build-history.txt` accumulates across builds; `site/VERSION.txt` is what a webmaster
+    reads to see which build is on the server and which builds came before it.
+    """
+    history = ROOT / "docs" / "build-history.txt"
+    entry = (
+        f"build {build}  {today}  {forms} forms  {size_mb:.1f} MB  "
+        f"sha256 {digest}  {zip_name}"
+    )
+    lines = []
+    if history.exists():
+        lines = [line for line in history.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if not any(line.startswith(f"build {build} ") for line in lines):
+        lines.append(entry)
+        history.parent.mkdir(parents=True, exist_ok=True)
+        history.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    current = [
+        "Consent forms - version record",
+        "",
+        f"Current build : {build}",
+        f"Packaged      : {today}",
+        f"Forms         : {forms}",
+        f"Package       : {zip_name}",
+        f"Package size  : {size_mb:.1f} MB",
+        f"Package sha256: {digest}",
+        "",
+        "The build id is printed in the footer of the app (build <id>), so you can tell which",
+        "copy a machine is running. To update, download the current package from",
+        f"{PUBLIC_IT_URL} and replace the files on your server.",
+        "",
+        "Every build so far:",
+        "",
+    ]
+    (IT / "VERSION.txt").write_text(
+        "\n".join(current + list(reversed(lines))) + "\n",
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":
