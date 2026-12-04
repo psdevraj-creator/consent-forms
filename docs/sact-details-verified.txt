@@ -449,3 +449,6 @@ sarcoma-cyclophosphamide-oral-prednisolone
 sarcoma-cyclophosphamide-topotecan
 sarcoma-doxorubicin-cisplatin
 sarcoma-doxorubicin-dacarbazine
+sarcoma-doxorubicin-ifosfamide
+sarcoma-etoposide-oral
+sarcoma-etoposide-oral-832b0b
