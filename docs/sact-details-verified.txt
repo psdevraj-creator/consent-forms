@@ -418,3 +418,8 @@ neuroendocrine-and-adrenal-cisplatin-and-etoposide
 neuroendocrine-and-adrenal-cyclophosphamide-vincristine-and-dacarbazine-cvd
 neuroendocrine-and-adrenal-etoposide-doxorubicin-cisplatin-edp-mitotane
 neuroendocrine-and-adrenal-fluorouracil-and-irinotecan-folfiri
+neuroendocrine-and-adrenal-fluorouracil-carboplatin-and-streptozocin-fcarbost
+neuroendocrine-and-adrenal-fluorouracil-cisplatin-and-streptozocin-fcisst
+neuroendocrine-and-adrenal-gemcitabine-and-capecitabine
+neuroendocrine-and-adrenal-mitotane
+neuroendocrine-and-adrenal-oxaliplatin-irinotecan-and-fluorouracil-folfoxiri
