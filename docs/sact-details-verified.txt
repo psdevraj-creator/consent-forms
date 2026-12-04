@@ -456,3 +456,7 @@ sarcoma-gemcitabine-dacarbazine
 sarcoma-gemcitabine-docetaxel
 sarcoma-ie
 sarcoma-ie-and-methotrexate
+sarcoma-ifosfamide
+sarcoma-iva
+sarcoma-ivado-iva
+sarcoma-map
