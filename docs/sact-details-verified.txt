@@ -460,3 +460,6 @@ sarcoma-ifosfamide
 sarcoma-iva
 sarcoma-ivado-iva
 sarcoma-map
+sarcoma-mifamurtide
+sarcoma-pegylated-liposomal-doxorubicin
+sarcoma-pegylated-liposomal-doxorubicin-and-ifosfamide
