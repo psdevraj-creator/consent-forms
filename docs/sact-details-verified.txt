@@ -442,3 +442,10 @@ oesophago-gastric-nivolumab-with-folfox-fluorouracil-and-oxaliplatin
 oesophago-gastric-paclitaxel-and-carboplatin-radiotherapy
 oesophago-gastric-pembrolizumab-with-capox-capecitabine-and-oxaliplatin
 oesophago-gastric-pembrolizumab-with-folfox-fluorouracil-and-oxaliplatin
+oesophago-gastric-trifluridine-and-tipiracil-lonsurf
+sarcoma-carboplatin-etoposide
+sarcoma-cyclophosphamide-etoposide
+sarcoma-cyclophosphamide-oral-prednisolone
+sarcoma-cyclophosphamide-topotecan
+sarcoma-doxorubicin-cisplatin
+sarcoma-doxorubicin-dacarbazine
