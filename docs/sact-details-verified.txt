@@ -431,3 +431,6 @@ oesophago-gastric-cisplatin-and-fluorouracil-radiotherapy
 oesophago-gastric-cisplatin-capecitabine-trastuzumab
 oesophago-gastric-cisplatin-fluorouracil-trastuzumab
 oesophago-gastric-durvalumab-with-flot
+oesophago-gastric-flot-docetaxel-fluorouracil-and-oxaliplatin
+oesophago-gastric-fluorouracil-pvi-radiotherapy
+oesophago-gastric-folfiri-fluorouracil-and-irinotecan
