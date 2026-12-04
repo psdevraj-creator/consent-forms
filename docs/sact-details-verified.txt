@@ -486,3 +486,4 @@ skin-liposomal-doxorubicin-caelyx
 skin-methotrexate-oral
 skin-pentostatin
 skin-rituximab
+skin-vismodegib
