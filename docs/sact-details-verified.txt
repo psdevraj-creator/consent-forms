@@ -402,3 +402,11 @@ multiple-myeloma-lenalidomide-maintenance
 multiple-myeloma-pcd-pomalidomide-cyclophosphamide-and-dexamethasone
 multiple-myeloma-pomalidomide-and-dexamethasone
 multiple-myeloma-vcd-bortezomib-cyclophosphamide-and-dexamethasone
+myeloproliferative-neoplasms-anagrelide
+myeloproliferative-neoplasms-busulfan
+myeloproliferative-neoplasms-fedratinib
+myeloproliferative-neoplasms-lenalidomide
+myeloproliferative-neoplasms-momelotinib
+myeloproliferative-neoplasms-peginterferon-alpha
+myeloproliferative-neoplasms-ruxolitinib
+myeloproliferative-neoplasms-thalidomide
