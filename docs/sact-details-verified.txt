@@ -410,3 +410,11 @@ myeloproliferative-neoplasms-momelotinib
 myeloproliferative-neoplasms-peginterferon-alpha
 myeloproliferative-neoplasms-ruxolitinib
 myeloproliferative-neoplasms-thalidomide
+neuroendocrine-and-adrenal-177-lutetium-dotatate
+neuroendocrine-and-adrenal-capecitabine-and-streptozocin
+neuroendocrine-and-adrenal-capecitabine-and-temozolomide
+neuroendocrine-and-adrenal-carboplatin-and-etoposide
+neuroendocrine-and-adrenal-cisplatin-and-etoposide
+neuroendocrine-and-adrenal-cyclophosphamide-vincristine-and-dacarbazine-cvd
+neuroendocrine-and-adrenal-etoposide-doxorubicin-cisplatin-edp-mitotane
+neuroendocrine-and-adrenal-fluorouracil-and-irinotecan-folfiri
