@@ -1,17 +1,62 @@
 # Handover
 
+## STOP — the on-screen form does not follow the printed form (5 Dec 2026)
+
+The web page is a set of panels the app invented — *Side effects discussed*, *Statements on
+page 1*, *Patient details and signature*, *Statements and choices later in this form* — in that
+fixed order. The paper prints a different sequence on every form, and the app ignores it. The
+user's requirement is one line: **the screen must be exactly the printed form, page by page, in
+the printed order, with the form's own headings and wording.** It is not, on any of the 546 forms.
+
+Two separate failures, both proven on `breast-abemaciclib` (SACT) and `rt-breast` (RT):
+
+1. **Order.** `src/app.rs` splits statements into `early`/`late` by *the first side-effect page*
+   (`app.rs:190-213`) and renders a fixed sequence (`app.rs:404-433`). So the page-2 side effects
+   appear *before* the page-1 statements, and the patient-details block lands in the middle of the
+   page. The headings "Statements on page 1" and "Statements and choices later in this form" are
+   invented; neither appears on any printed form.
+2. **Missing content — the worse half.** Whole printed sections were never imported. On
+   `breast-abemaciclib`, **19 of the 50 printed boxes are absent from the bundle**: the four
+   *Where will I have treatment?* options, all four *The intended benefits* options, the
+   Yes/No/Not-available row, the written-information leaflets, and the entire **Statement of
+   patient** on page 4 ("I have had enough time…", "I agree to the course of treatment…"). A
+   form-filler that cannot tick those cannot fill the form.
+
+Consequence: the earlier claim in this file that "every printed checkbox is ticked" is **wrong**.
+`verify_boxes.py` proves only that every box *in the bundle* lands on a printed box; it never
+counted the printed boxes the bundle does not contain. The printed output for every form is
+therefore incomplete as well as the screen being out of order.
+
+**What a fix needs** (see `docs/form-order-audit.md` for the full audit):
+
+- the importer must capture **every** printed box with its page and `y`, and the printed section
+  headings with their page and `y` (`sections[]`), plus `groups[].page/y` for side-effect bands;
+- the renderer must be one list sorted by **(page ascending, `y` descending — never ascending,
+  or the page renders upside down)** and must emit the form's headings verbatim;
+- no per-library assumptions: the 26 RT forms interleave side effects with their consent
+  statements and have no separate side-effects page.
+
+A prototype of the printed-order page exists (`tools/prototype_order.py`, output in
+`target/prototype/`). It already renders the true order and flags the missing boxes in red. It is
+**not** finished: boxes printed side by side still share one line of text, and two-column areas
+(patient details, other risks) merge. Do not ship it.
+
+**Do not upload `site/` as a release until this is fixed and checked page by page.**
+
 ## Start here — current state (1 Dec 2026, afternoon)
 
 Read this before anything else. The rest of the file is history and detail.
 
 **Finished and shipped**
 
-- **520 CRUK SACT forms** and **26 RCR radiotherapy forms**, both verified for ticks: every tick
-  sits on a printed checkbox, every printed checkbox is ticked, render proof 546/546, and every
-  form has been looked at page by page with all boxes ticked.
+- **520 CRUK SACT forms** and **26 RCR radiotherapy forms**, tick positions verified for every box
+  the bundles contain: 546/546 forms render, 20 907 ticks land on a printed box. **This does not
+  mean the forms are complete** — see the STOP section above: whole printed sections are missing
+  from the bundles, so the screen and the printed output omit them.
 - Licence, NOTICE and the privacy model are in place; repo is
   `github.com/psdevraj-creator/consent-forms` (Apache-2.0, forms excluded and attributed).
-- Packaged build in `site/`; footer reads `build 2026-12-01`.
+- Packaged build in `site/`; footer reads `build 2026-12-05`. Microsoft Store package built and
+  proven in `store/` (see the Store section below).
 
 **Patient details and signatures: built, and proven on all 26 radiotherapy forms**
 
@@ -77,13 +122,10 @@ box by box.
 
 **Next task, in this order**
 
-1. **Reserve the Store name, then pack and submit.** Everything else is built and tested
-   (see below). Partner Center → New product → reserve "Consent Forms" → copy the
-   Package/Identity Name and Publisher into `store/msix/identity.json` →
-   `python store/msix/build_msix.py` → upload the `.msixupload`. The listing text,
-   privacy policy, certification notes, support text, icons and screenshots are all in
-   `store/`.
-2. Nothing else is outstanding on the forms themselves.
+1. **Fix the form order and the missing sections** — see the STOP section at the top and
+   `docs/form-order-audit.md`. Nothing else matters until the screen follows the printed form.
+2. **After that**, reserve the Store name and pack (`store/msix/build_msix.py`); the package
+   itself is built and proven, but it must not be submitted while the page omits whole sections.
 
 **Windows Store package — built and proven (5 Dec 2026)**
 
