@@ -241,6 +241,36 @@ PAGE = """<!DOCTYPE html>
     </p>
   </section>
 
+  <section id="privacy">
+    <h2>Privacy</h2>
+    <p>
+      The app collects nothing and sends nothing: no account, no analytics, no telemetry, no
+      update check. The consent forms are inside the package, and the page makes no request
+      to any other origin.
+    </p>
+    <p>
+      Patient details, ticks and signatures exist only in the open window. Choosing another
+      form, or using the purge button, discards them and overwrites the memory that held
+      them.
+    </p>
+    <p>
+      A PDF is written only when someone asks for one. <strong>Save a copy</strong> writes it
+      to that computer's Downloads folder. <strong>Print both copies</strong> writes it to a
+      private folder inside the app's local data area so the PDF viewer can print it; that
+      copy is deleted when the app closes, or, if the viewer still has it open, the moment
+      the viewer releases it.
+    </p>
+    <p>
+      If you install the packaged app from a store, the store handles the installation and
+      any purchase under its own privacy statement. The author receives nothing from either
+      version.
+    </p>
+    <p>
+      Contact:
+      <a href="mailto:dev.srinivasan@dpsoncology.com">dev.srinivasan@dpsoncology.com</a>.
+    </p>
+  </section>
+
   <section>
     <h2>Build</h2>
     <p class="muted">

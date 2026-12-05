@@ -1,6 +1,8 @@
-//! Handing the filled PDF to the browser.
+//! Handing the finished PDF to the browser — or, inside the Windows shell, to Windows.
 
-use wasm_bindgen::JsCast;
+use js_sys::{Function, Object, Promise, Reflect};
+use wasm_bindgen::closure::Closure;
+use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{Blob, BlobPropertyBag, HtmlAnchorElement, Url};
 
 /// Build a PDF blob from bytes.
@@ -15,6 +17,11 @@ fn pdf_blob(bytes: &[u8]) -> Option<Blob> {
 
 /// Open the filled form in a new tab, where the browser's PDF viewer prints or saves it.
 pub fn open_pdf(bytes: &[u8]) -> bool {
+    // The Windows shell has no tab to open: it writes the PDF where the system viewer can
+    // print it. In a browser this is absent and the page is opened as before.
+    if desktop("show_pdf", bytes, "consent-form.pdf") {
+        return true;
+    }
     let Some(window) = web_sys::window() else {
         return false;
     };
@@ -29,6 +36,9 @@ pub fn open_pdf(bytes: &[u8]) -> bool {
 
 /// Save the filled form with the given file name.
 pub fn save_pdf(bytes: &[u8], filename: &str) -> bool {
+    if desktop("save_pdf", bytes, filename) {
+        return true;
+    }
     let Some(window) = web_sys::window() else {
         return false;
     };
@@ -63,4 +73,81 @@ pub fn save_pdf(bytes: &[u8], filename: &str) -> bool {
     }
     Url::revoke_object_url(&href).ok();
     true
+}
+
+/// Hand the PDF to the Windows shell, if the page is running inside it.
+///
+/// Tauri exposes its IPC as `window.__TAURI_INTERNALS__`. A plain browser does not have
+/// it, so this returns false there and the caller falls back to the browser.
+fn desktop(command: &str, bytes: &[u8], filename: &str) -> bool {
+    let Some(window) = web_sys::window() else {
+        return false;
+    };
+    let Ok(internals) = Reflect::get(&window, &JsValue::from_str("__TAURI_INTERNALS__")) else {
+        return false;
+    };
+    if !internals.is_object() {
+        return false;
+    }
+    let Ok(invoke) = Reflect::get(&internals, &JsValue::from_str("invoke")) else {
+        return false;
+    };
+    let Ok(invoke) = invoke.dyn_into::<Function>() else {
+        return false;
+    };
+
+    let arguments = Object::new();
+    let _ = Reflect::set(
+        &arguments,
+        &JsValue::from_str("data"),
+        &JsValue::from_str(&base64(bytes)),
+    );
+    let _ = Reflect::set(
+        &arguments,
+        &JsValue::from_str("name"),
+        &JsValue::from_str(filename),
+    );
+
+    let Ok(answer) = invoke.call2(&internals, &JsValue::from_str(command), &arguments) else {
+        return false;
+    };
+    // The shell answers with a promise. A failure has to be visible: a clinician who
+    // believes a copy was saved and finds nothing is worse than one who is told.
+    if let Ok(promise) = answer.dyn_into::<Promise>() {
+        let report = Closure::wrap(Box::new(move |error: JsValue| {
+            let detail = error.as_string().unwrap_or_else(|| format!("{error:?}"));
+            if let Some(window) = web_sys::window() {
+                let _ =
+                    window.alert_with_message(&format!("Windows could not complete that: {detail}"));
+            }
+        }) as Box<dyn FnMut(JsValue)>);
+        let _ = promise.catch(&report);
+        report.forget();
+    }
+    true
+}
+
+/// Base64, because the bytes have to cross the shell's IPC as text.
+fn base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((bytes.len() + 2) / 3 * 4);
+    for chunk in bytes.chunks(3) {
+        let first = u32::from(chunk[0]);
+        let second = u32::from(chunk.get(1).copied().unwrap_or(0));
+        let third = u32::from(chunk.get(2).copied().unwrap_or(0));
+        let triple = (first << 16) | (second << 8) | third;
+        out.push(TABLE[(triple >> 18) as usize & 63] as char);
+        out.push(TABLE[(triple >> 12) as usize & 63] as char);
+        out.push(if chunk.len() > 1 {
+            TABLE[(triple >> 6) as usize & 63] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[triple as usize & 63] as char
+        } else {
+            '='
+        });
+    }
+    out
 }

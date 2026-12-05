@@ -1,0 +1,9 @@
+{
+  "identity_name": "DrDevSrinivasan.ConsentForms",
+  "publisher": "CN=REPLACE-WITH-THE-PUBLISHER-ID-FROM-PARTNER-CENTER",
+  "publisher_display_name": "Dr Dev Srinivasan",
+  "display_name": "Consent Forms",
+  "short_name": "Consent Forms",
+  "description": "Fills national SACT and radiotherapy consent forms on this computer and prints the file copy and the patient copy.",
+  "background_colour": "#005EB8"
+}

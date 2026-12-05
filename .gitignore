@@ -15,6 +15,17 @@ assets/form_fields/
 # Verification output
 reports/
 
+# Store package build artefacts (the shell embeds site/, which carries the CRUK/RCR forms)
+store/shell/ui/
+store/shell/src-tauri/target/
+store/shell/src-tauri/gen/
+store/msix/stage/
+store/msix/out/
+*.msix
+*.msixupload
+*.pfx
+*.cer
+
 # Local scratch
 _backups/
 _archive/

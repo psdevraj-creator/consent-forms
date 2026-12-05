@@ -1,0 +1,7 @@
+# Link the C runtime into the executable instead of depending on the Visual C++
+# redistributable being present on the machine. A Store package has to start on a clean
+# Windows installation that has no vcredist, and this removes that dependency entirely.
+#
+# This is the same flag Tauri uses to build its own CLI on Windows.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

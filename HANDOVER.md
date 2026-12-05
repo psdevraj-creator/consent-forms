@@ -54,12 +54,12 @@ Both versions run entirely in the browser and store nothing.
 
 **Where the Full version stands**
 
-- Patient details on page 1: done and verified on all 26 RT forms.
-- Patient initials: done.
-- Patient signature on the statement page: done.
-- Patient name and identifier repeated on pages 2 onwards: done (bundles carry `headers`).
-- **Not yet done:** the health professional block (name, job title, signature, date), the patient's
-  name and date beside their signature, and the "Patient confirmation of consent" panel.
+Complete on **all 546 forms** — every bundle carries `details_verified`. Page-1 patient details,
+the patient's name and identifier on later pages, the health professional's name, job title,
+signature and date, the patient's signature, name and date, the initials pad and the confirmation
+panel are all placed from the printed form and looked at on rendered pages. The interpreter and
+witness block is deliberately left blank: it belongs to whoever is in the room, not to the
+clinician's screen.
 
 **Statements and choices (the Basic version's completeness)**
 
@@ -77,8 +77,37 @@ box by box.
 
 **Next task, in this order**
 
-1. **The Store package**: `store/` folder with the MSIX shell, icons, listing text, privacy
-   policy; the IT page and intranet zip already exist in `site/it/`.
+1. **Reserve the Store name, then pack and submit.** Everything else is built and tested
+   (see below). Partner Center → New product → reserve "Consent Forms" → copy the
+   Package/Identity Name and Publisher into `store/msix/identity.json` →
+   `python store/msix/build_msix.py` → upload the `.msixupload`. The listing text,
+   privacy policy, certification notes, support text, icons and screenshots are all in
+   `store/`.
+2. Nothing else is outstanding on the forms themselves.
+
+**Windows Store package — built and proven (5 Dec 2026)**
+
+`store/` holds a Tauri v2 shell around the same page, an MSIX manifest, the packing
+script, the full icon set (drawn from geometry by `store/assets/generate_icons.py`), the
+listing text, the privacy policy and the certification notes. The shell adds only what a
+packaged app cannot get from a browser tab: `show_pdf` writes the two-copy PDF into the
+app's own folder and opens it in the machine's PDF viewer, `save_pdf` writes it to
+Downloads under a unique name, and a `--cleanup` helper deletes the printing copy the
+moment the viewer lets go of it.
+
+Verified end to end on this machine: unpacked and as an installed MSIX — landing page,
+regimen load, ticks, print (10 pages: file copy then PATIENT COPY, ticks drawn on page 2),
+save, a second print with the first still open, and the cleanup after the viewer closed.
+`makeappx` unpack, `signtool` verify and `Add-AppxPackage` all pass. The shell is built
+with a static C runtime so it starts without the Visual C++ redistributable.
+
+**Defect found while capturing Store screenshots — fixed (5 Dec 2026)**
+
+The tally above "Statements and choices later in this form" counted **every** declaration
+in the form while showing only that panel's total, so it read "2 of 5 confirmed" when the
+two confirmed statements were on the earlier page. It now counts only the panel's own
+declarations. Caught by looking at a screenshot with two ticks set; it had passed the
+previous visual checks because those were done before any statement was ticked.
 
 **SACT declaration wording — solved (5 Dec 2026)**
 

@@ -1058,12 +1058,21 @@ fn DeclarationsBlock(props: &DeclarationsBlockProps) -> Html {
         });
     }
 
+    // Count only this block's own declarations. `declared` holds the whole form, and this
+    // panel shows one part of it: reporting the whole form's total here would claim that
+    // statements this panel never displayed had been confirmed.
+    let confirmed = props
+        .statements
+        .iter()
+        .filter(|statement| props.declared.contains(&statement.index))
+        .count();
+
     html! {
         <section class="panel">
             <div class="panel-head">
                 <h2 class="panel-title">{props.title.clone()}</h2>
                 <span class="tally">
-                    <strong>{props.declared.len()}</strong>
+                    <strong>{confirmed}</strong>
                     <span>{format!(" of {} confirmed", props.statements.len())}</span>
                 </span>
             </div>

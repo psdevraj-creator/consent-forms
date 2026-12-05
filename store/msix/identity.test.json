@@ -1,0 +1,9 @@
+{
+  "identity_name": "ConsentForms.Test",
+  "publisher": "CN=Consent Forms test",
+  "publisher_display_name": "Consent Forms (test)",
+  "display_name": "Consent Forms (test)",
+  "short_name": "Consent Forms",
+  "description": "Locally signed test package. Never upload this one.",
+  "background_colour": "#005EB8"
+}
