@@ -1,5 +1,17 @@
 # Handover
 
+## PROJECT PAUSED — 30 Dec 2026
+
+The project is shelved at the user's request after sign-off of the working product. The current
+product is the browser **mirror prototype** at `prototype/mirror.html` (all 546 forms mirrored
+page-for-page, printed order; see `docs/status-2026-12-30.md` for verification evidence and run
+instructions). Do not judge the current prototype by the 5 Dec STOP note below — that note
+describes the earlier Rust/Yew app in `src/`.
+
+A paid launch is on hold pending **written permission from RCR and CRUK**; the commercial model,
+architecture decisions and public licensing terms found are recorded in
+`docs/paywall-and-licensing.md`. No paywall, billing or store licensing work has been built.
+
 ## STOP — the on-screen form does not follow the printed form (5 Dec 2026)
 
 The web page is a set of panels the app invented — *Side effects discussed*, *Statements on

@@ -1,0 +1,9 @@
+{
+ "form": "hepato-pancreato-biliary-hpb-ivosidenib",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/xqxusbiblewdsz7amqxhsg7jljefdpmxjol8"
+}

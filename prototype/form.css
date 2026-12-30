@@ -1,0 +1,99 @@
+:root {
+  --blue: #005eb8;
+  --ink: #0b1f3a;
+  --wired: #0a8f3c;
+  --new: #b45309;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: #e9edf2;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+}
+
+#bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  padding: 10px 18px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 14px;
+}
+
+#bar #form-meta {
+  opacity: 0.85;
+}
+
+#bar #legend {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.95;
+}
+
+#sheets {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 0 60px;
+}
+
+.sheet {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.22);
+}
+
+.sheet canvas {
+  display: block;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* One control per printed tick box, sitting exactly on the box. Invisible until used. */
+.tick {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1px;
+  background: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100% 100%;
+  cursor: pointer;
+}
+
+.tick:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.tick.on {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2.5 10.5 L7.5 16 L17.5 3.5' fill='none' stroke='%230b1f3a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Check mode: outline every control so a reviewer can see where the controls are.
+   Green = the box is also in the old bundle; amber = the box was read from the PDF
+   itself (the old bundle does not carry it). Both are working controls. */
+body.outline .tick {
+  outline: 1.5px dashed var(--wired);
+  outline-offset: 1px;
+}
+
+body.outline .tick.new {
+  outline: 1.5px dashed var(--new);
+}

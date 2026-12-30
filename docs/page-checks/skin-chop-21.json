@@ -1,0 +1,9 @@
+{
+ "form": "skin-chop-21",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-28",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/7qxfo5hcris8irsvigqlipruj04b4ul4z5b8"
+}

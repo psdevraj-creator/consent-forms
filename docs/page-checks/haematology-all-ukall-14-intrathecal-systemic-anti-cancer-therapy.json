@@ -1,0 +1,9 @@
+{
+ "form": "haematology-all-ukall-14-intrathecal-systemic-anti-cancer-therapy",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/dtoztaibj52yfcxvx9698bp7bq2run18yvq0"
+}

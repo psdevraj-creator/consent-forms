@@ -1,0 +1,9 @@
+{
+ "form": "supportive-medicines-zoledronic-acid",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/7ams1ypxcr462dx33l2oomh1hbvwcphgysqq"
+}

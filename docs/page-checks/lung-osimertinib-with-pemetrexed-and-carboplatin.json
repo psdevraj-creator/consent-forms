@@ -1,0 +1,10 @@
+{
+ "form": "lung-osimertinib-with-pemetrexed-and-carboplatin",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-25",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/x3gfoprvc75l7ik0s7tor99qf58wqrpgca0x",
+ "note": "Hydrogen false positive: the paper form labels 'Interpreter booking reference (if applicable):' in bold with no fill-in line beside or below it (confirmed in target/visual-check/lung-osimertinib-with-pemetrexed-and-carboplatin/paper-p4.jpg); web matches. Visual reviewer PASS."
+}

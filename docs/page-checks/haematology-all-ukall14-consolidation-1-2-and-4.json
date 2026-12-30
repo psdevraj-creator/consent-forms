@@ -1,0 +1,9 @@
+{
+ "form": "haematology-all-ukall14-consolidation-1-2-and-4",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/hhvd30ql50pg2ry1h0tun26yqcegq2ut0g4s"
+}

@@ -1,0 +1,9 @@
+{
+ "form": "haematology-all-ukall-14-phase-2-induction",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/3jbxo91qjpar4r59ckn6lryr7l3p7d8vpfs6"
+}

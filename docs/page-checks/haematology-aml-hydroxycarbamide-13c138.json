@@ -1,0 +1,9 @@
+{
+ "form": "haematology-aml-hydroxycarbamide-13c138",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/wj6uyhrjjjmuc9dhjwukwg82gb6gbpngjd52"
+}

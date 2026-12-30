@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Consent form — mirror page</title>
+    <link rel="stylesheet" href="mirror.css" />
+  </head>
+  <body>
+    <header id="bar">
+      <strong id="form-name">Loading…</strong>
+      <span id="privacy">Stays in this browser · erased when you close the page · nothing sent by this page</span>
+      <button id="print-button" class="btn-print" type="button" disabled>Print two copies</button>
+      <button id="email-button" class="btn-email" type="button" disabled>Save / email</button>
+      <span id="email-note" class="email-note">Check recipient · standard email is not secure</span>
+    </header>
+    <div id="reminder" class="reminder" role="status" hidden>
+      Nothing is saved in this browser — print or save before you leave
+    </div>
+    <main id="pages"></main>
+    <script src="/target/pdfjs/node_modules/pdf-lib/dist/pdf-lib.min.js"></script>
+    <script src="mirror.js"></script>
+    <script src="print.js"></script>
+  </body>
+</html>

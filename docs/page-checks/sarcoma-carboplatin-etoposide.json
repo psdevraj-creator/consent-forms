@@ -1,0 +1,10 @@
+{
+ "form": "sarcoma-carboplatin-etoposide",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-27",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/jibrrodor0bddlh28ip1o7nxda20kgjh90de",
+ "note": "Hydrogen wording false positive: paper PDF text row and rendered paper-p2 image both read 'exceedingly rare side-effects', matching the web; visual reviewer PASS."
+}

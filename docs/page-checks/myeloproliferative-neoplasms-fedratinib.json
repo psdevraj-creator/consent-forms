@@ -1,0 +1,9 @@
+{
+ "form": "myeloproliferative-neoplasms-fedratinib",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-26",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/237rjhl2bbq89gufw8rb27fx3iids6m8gvub"
+}

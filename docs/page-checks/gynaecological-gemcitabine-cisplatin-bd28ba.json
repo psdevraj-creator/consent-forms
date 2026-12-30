@@ -1,0 +1,9 @@
+{
+ "form": "gynaecological-gemcitabine-cisplatin-bd28ba",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/6wucyom7thfthwvpzv4ck8af0bcy50ipbgc1"
+}

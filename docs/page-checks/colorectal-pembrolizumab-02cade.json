@@ -1,0 +1,9 @@
+{
+ "form": "colorectal-pembrolizumab-02cade",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/s7zo53hpg30h30mvl087lrv480gkiolu9qaa"
+}

@@ -1,0 +1,9 @@
+{
+ "form": "haematology-all-ukall-60-non-intensive-intensive-philadelphia-negative",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/nuwnypxiuqvn6rfjfo9j9ibt9a7icuvn2a4o"
+}

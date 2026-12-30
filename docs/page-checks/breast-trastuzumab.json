@@ -1,0 +1,9 @@
+{
+ "form": "breast-trastuzumab",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/r24b21zz7i09drot704yjsagceil6u6woli7"
+}

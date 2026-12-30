@@ -1,0 +1,9 @@
+{
+  "form": "rt-palliative",
+  "verdict": "PASS",
+  "pages": [
+    {"page": 1, "verdict": "PASS", "defects": []},
+    {"page": 2, "verdict": "PASS", "defects": []},
+    {"page": 3, "verdict": "PASS", "defects": []}
+  ]
+}

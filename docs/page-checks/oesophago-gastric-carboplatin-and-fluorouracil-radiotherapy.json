@@ -1,0 +1,10 @@
+{
+ "form": "oesophago-gastric-carboplatin-and-fluorouracil-radiotherapy",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-27",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/ydahro0m3hfi8ie0lrw225y4r1n9isb3wk5r",
+ "note": "Page 2 'wiith' is the paper PDF's own typo (verified in paper-p2 image and PDF text) and web matches; page 4 Patient identifier/label note has been restored on the web (visually verified)."
+}

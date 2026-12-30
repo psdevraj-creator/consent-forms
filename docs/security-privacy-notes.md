@@ -1,5 +1,14 @@
 # Security and privacy notes
 
+> **Current prototype note (30 Dec 2026).** The working browser mirror prototype
+> (`prototype/mirror.html` / `print.js`) accepts patient details, DOB, identifiers, answers and
+> drawn signatures in the browser for printing/save-email. Nothing is persisted or sent by the
+> page; the Save/email action downloads a local PDF and opens a mailto draft. Any future paywall
+> must keep patient data local and send only licence/account/device metadata — update the
+> on-page privacy wording (currently "nothing sent by this page") before adding licence checks.
+> The sections below describe the earlier Rust/Yew static build and should be reviewed before
+> external deployment of the new prototype.
+
 ## Data profile
 
 Special-category / health data. The app handles patient name, date of birth, NHS number,

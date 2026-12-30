@@ -1,0 +1,9 @@
+{
+ "form": "melanoma-skin-dacarbazine-25bb58",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-25",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/edbo8h6htrntdxnzhs21voyh0hmrj570si4e"
+}

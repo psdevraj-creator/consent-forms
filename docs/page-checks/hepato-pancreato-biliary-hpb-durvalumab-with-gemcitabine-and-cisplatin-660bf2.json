@@ -1,0 +1,9 @@
+{
+ "form": "hepato-pancreato-biliary-hpb-durvalumab-with-gemcitabine-and-cisplatin-660bf2",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-25",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/dig70h1cw6qjtjhn979cvuyeqqpvgb13aze3"
+}

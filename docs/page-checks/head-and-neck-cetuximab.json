@@ -1,0 +1,9 @@
+{
+ "form": "head-and-neck-cetuximab",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/2pn7t1oeepoqpok65eh5qtrjci25ia5j6pbm"
+}

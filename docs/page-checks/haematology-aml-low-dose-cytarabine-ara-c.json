@@ -1,0 +1,9 @@
+{
+ "form": "haematology-aml-low-dose-cytarabine-ara-c",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-25",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/armk14r4qauulzgaig1r4ne6w8rnwjv92vs2"
+}

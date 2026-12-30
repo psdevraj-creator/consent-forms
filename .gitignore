@@ -12,6 +12,12 @@ forms/
 sources/
 assets/form_fields/
 
+# Generated mirror/bundle data derived from the source forms (copyright; regenerate):
+#   python tools/page_census_parallel.py
+#   python tools/generate_page_bundles.py
+prototype/data/
+sample-printouts/
+
 # Verification output
 reports/
 

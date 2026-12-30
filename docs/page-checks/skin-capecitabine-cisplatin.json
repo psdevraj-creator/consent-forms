@@ -1,0 +1,9 @@
+{
+ "form": "skin-capecitabine-cisplatin",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-28",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/xn8990kk74d0xbfzvo1gmqt4v5jhg6it6ufa"
+}

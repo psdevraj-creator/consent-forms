@@ -1,0 +1,9 @@
+{
+ "form": "lung-osimertinib-with-pemetrexed-and-cisplatin",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-25",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/x3gfoprvc75l7ik0s7tor99qf58wqrpgca0x"
+}

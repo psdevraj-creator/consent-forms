@@ -1,0 +1,9 @@
+{
+ "form": "lung-durvalumab-with-cisplatin-and-etoposide",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/7c8pleue1h1nbb33u73wmkh2exs1mm9104m1"
+}

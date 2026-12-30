@@ -1,0 +1,9 @@
+{
+ "form": "colorectal-cetuximab-with-folfiri",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/1zv78r1g2utfyqwkf3b3a0a80hsiq5p30ie6"
+}

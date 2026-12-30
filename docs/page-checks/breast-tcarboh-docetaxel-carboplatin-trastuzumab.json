@@ -1,0 +1,9 @@
+{
+ "form": "breast-tcarboh-docetaxel-carboplatin-trastuzumab",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/7lmrve634ufuysu1mppnotnd6w8t3nrjpwx5"
+}

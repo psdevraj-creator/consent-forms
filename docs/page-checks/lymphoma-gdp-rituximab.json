@@ -1,0 +1,9 @@
+{
+ "form": "lymphoma-gdp-rituximab",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-25",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/kv1kidxos8h42i6tilhnejhsuw4kfypbiflk"
+}

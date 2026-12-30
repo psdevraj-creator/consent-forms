@@ -1,5 +1,10 @@
 # Consent form builder
 
+> **Project paused — 30 Dec 2026.** The current working product is the printed-order browser
+> mirror prototype at `prototype/mirror.html` (see `docs/status-2026-12-30.md`). A paid launch is
+> on hold pending written permission from RCR and CRUK — see
+> `docs/paywall-and-licensing.md`. The rest of this README describes the earlier Rust/Yew build.
+
 A browser tool that fills in Cancer Research UK's national SACT consent forms. The clinician
 picks a regimen, ticks the side effects and declarations they discussed, and prints two
 copies — one for the notes, one stamped **PATIENT COPY** for the patient.

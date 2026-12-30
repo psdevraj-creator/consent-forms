@@ -1,0 +1,9 @@
+{
+ "form": "breast-gemcitabine-capecitabine",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/wk1qujs1o2l7oqi7bbag3vertl7d5tkhl256"
+}

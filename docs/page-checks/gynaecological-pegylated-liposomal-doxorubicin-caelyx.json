@@ -1,0 +1,9 @@
+{
+ "form": "gynaecological-pegylated-liposomal-doxorubicin-caelyx",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/dtoztaibj52yfcxvx9698bp7bq2run18yvq0"
+}

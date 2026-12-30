@@ -1,0 +1,10 @@
+{
+ "form": "multiple-myeloma-bortezomib-and-dexamethasone",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-25",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/edbo8h6htrntdxnzhs21voyh0hmrj570si4e",
+ "note": "Hydrogen wording false positive: the paper PDF text row on page 2 reads 'have persistent pain and find it hard to fasten' and the web matches; visual reviewer PASS."
+}

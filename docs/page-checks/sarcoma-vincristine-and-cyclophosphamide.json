@@ -1,0 +1,9 @@
+{
+ "form": "sarcoma-vincristine-and-cyclophosphamide",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-27",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/myz3nl8hjnrtg4no2g1c4rvdjihukoamv86y"
+}

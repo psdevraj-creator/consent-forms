@@ -1,0 +1,9 @@
+{
+ "form": "colorectal-cetuximab-with-folfox",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/j9ycgrxigudlkehlryhnntszm9g6h74bgewx"
+}

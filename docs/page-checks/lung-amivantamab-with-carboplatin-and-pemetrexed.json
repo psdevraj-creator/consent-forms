@@ -1,0 +1,9 @@
+{
+ "form": "lung-amivantamab-with-carboplatin-and-pemetrexed",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/9kkg1wbg1ho38jz2mt9h02095egnlailz96o"
+}

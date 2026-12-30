@@ -1,5 +1,10 @@
 # Roadmap
 
+> **Paused — 30 Dec 2026.** Product work is paused after sign-off of the mirror prototype
+> (`prototype/mirror.html`). See `docs/status-2026-12-30.md` for the current state and
+> `docs/paywall-and-licensing.md` for the commercial model and the RCR/CRUK permission blocker.
+> The paywall work must not start until written permission is obtained.
+
 ## Next version — what hospitals need to say yes
 
 Two deliverables, both aimed at the same person: the trust's IT/information-governance team who

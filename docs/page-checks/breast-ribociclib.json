@@ -1,0 +1,9 @@
+{
+ "form": "breast-ribociclib",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/1z0c8d97xjzvmpzo4zqvmippkrdd0rdq75y1"
+}

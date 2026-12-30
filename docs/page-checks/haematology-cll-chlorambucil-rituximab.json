@@ -1,0 +1,10 @@
+{
+ "form": "haematology-cll-chlorambucil-rituximab",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-25",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/armk14r4qauulzgaig1r4ne6w8rnwjv92vs2",
+ "note": "Hydrogen bullet-order false positive: stray PDF line 1. NHS Foundation Trust... is visibly printed at the bottom of the left column between bullets 3 and 4 on paper; web matches. Visual reviewer PASS."
+}

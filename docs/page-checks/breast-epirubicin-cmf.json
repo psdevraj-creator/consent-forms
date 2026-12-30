@@ -1,0 +1,9 @@
+{
+ "form": "breast-epirubicin-cmf",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/sjwy5drdlyev2989dvi9qyjus4wx2mhhr19f"
+}

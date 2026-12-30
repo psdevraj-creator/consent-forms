@@ -1,0 +1,9 @@
+{
+ "form": "lung-atezolizumab-bevacizumab-carboplatin-and-paclitaxel",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-25",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/fuabwghpjl91gdsc5v0rnoo1yn3x9aelra6y"
+}

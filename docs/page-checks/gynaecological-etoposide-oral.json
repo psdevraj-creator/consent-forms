@@ -1,0 +1,9 @@
+{
+ "form": "gynaecological-etoposide-oral",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/d4hhnumjhkwbw6f77w6q8cfvnoz4l1zii5zb"
+}

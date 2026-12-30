@@ -1,0 +1,9 @@
+{
+ "form": "colorectal-regorafenib",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/edpv2b4374mdh2awt50iq6s2qvtd3flq3gs4"
+}

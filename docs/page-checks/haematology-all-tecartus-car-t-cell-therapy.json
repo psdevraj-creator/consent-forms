@@ -1,0 +1,9 @@
+{
+ "form": "haematology-all-tecartus-car-t-cell-therapy",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/dhf09xn2xc6szba275d98yu0058rub8s57wo"
+}

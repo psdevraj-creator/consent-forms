@@ -1,0 +1,9 @@
+{
+ "form": "haematology-all-ukall-14-maintenance",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/hhvd30ql50pg2ry1h0tun26yqcegq2ut0g4s"
+}

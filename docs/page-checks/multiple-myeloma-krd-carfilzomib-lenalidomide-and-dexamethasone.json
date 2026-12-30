@@ -1,0 +1,9 @@
+{
+ "form": "multiple-myeloma-krd-carfilzomib-lenalidomide-and-dexamethasone",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-25",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/edbo8h6htrntdxnzhs21voyh0hmrj570si4e"
+}

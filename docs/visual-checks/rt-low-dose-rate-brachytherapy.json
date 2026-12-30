@@ -1,0 +1,10 @@
+{
+  "form": "rt-low-dose-rate-brachytherapy",
+  "verdict": "PASS",
+  "pages": [
+    {"page": 1, "verdict": "PASS", "defects": []},
+    {"page": 2, "verdict": "PASS", "defects": []},
+    {"page": 3, "verdict": "PASS", "defects": []},
+    {"page": 4, "verdict": "PASS", "defects": []}
+  ]
+}

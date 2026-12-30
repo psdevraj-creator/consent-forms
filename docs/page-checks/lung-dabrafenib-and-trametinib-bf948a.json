@@ -1,0 +1,9 @@
+{
+ "form": "lung-dabrafenib-and-trametinib-bf948a",
+ "verdict": "PASS",
+ "defects": [],
+ "error": null,
+ "checked": "2026-12-24",
+ "model": "gemini-4-hydrogen",
+ "batch": "batches/8fq56cocr73depvx7rhuqetdaykvyg2yeh61"
+}
